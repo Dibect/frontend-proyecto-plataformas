@@ -1,14 +1,38 @@
-<main class="lista-container">
-  <header class="lista-header">
-    <h2>Panel de Administración</h2>
-    <button type="button" class="btn-logout" (click)="auth.logout()">Cerrar sesión</button>
+<div class="admin-page">
+  <header class="admin-header">
+    <a routerLink="/" class="brand" aria-label="Volver al inicio">
+      <span class="brand-badge">d</span>
+      <span class="brand-name">dumbo</span>
+    </a>
+    <a routerLink="/" class="back-link">&larr; Volver a la tienda</a>
   </header>
 
-  <p>Bienvenido: {{ auth.user()?.nombreCompleto }}</p>
-  <p>Rol: {{ auth.role() }}</p>
-  
-  <div class="toolbar" style="margin-top: 20px;">
-    <a routerLink="/admin/trabajadores" class="btn-link">Gestionar trabajadores</a>
-    <a routerLink="/admin/trabajadores/nuevo" class="btn-link">Nuevo trabajador</a>
-  </div>
-</main>
+  <main class="admin-main">
+    <section class="admin-card">
+      <div class="admin-top">
+        <div class="avatar" aria-hidden="true">{{ iniciales() }}</div>
+        <div class="admin-info">
+          <span class="role-badge">{{ auth.role() }}</span>
+          <h1>Panel de Administración</h1>
+          <p class="admin-user">Bienvenido: {{ auth.user()?.nombreCompleto }}</p>
+        </div>
+        <button type="button" class="btn-logout" (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    </section>
+
+    <section class="actions-card">
+      <h2>Gestión de equipo</h2>
+      <p class="actions-sub">
+        Administra los accesos y registros de los trabajadores de Dumbo Supermercados.
+      </p>
+      <div class="toolbar">
+        <a routerLink="/admin/trabajadores" class="btn-link">Gestionar trabajadores</a>
+        <a routerLink="/admin/trabajadores/nuevo" class="btn-link btn-link-secondary">
+          + Nuevo trabajador
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
