@@ -1,17 +1,11 @@
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import {
-  HttpClient,
-  provideHttpClient,
-  withInterceptors,
-} from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
 import { API_BASE, API_URL } from '../api.config';
+import { createLocalStorageMock } from '../../../testing/local-storage';
 
 describe('authInterceptor', () => {
   let http: HttpClient;
@@ -19,25 +13,17 @@ describe('authInterceptor', () => {
   let authService: AuthService;
   let router: Router;
 
-  const configurarSesionVigente = () => {
-    localStorage.setItem('dumbo_token', 'mi-token-secreto');
+  const configureSession = () => {
+    localStorage.setItem('dumbo_token', 'my-token');
     localStorage.setItem('dumbo_exp', new Date(Date.now() + 60_000).toISOString());
-    localStorage.setItem(
-      'dumbo_user',
-      JSON.stringify({ id: 1, correo: 'admin@dumbo.cl', nombreCompleto: 'Admin', rol: 'Administrador' })
-    );
+    localStorage.setItem('dumbo_user', JSON.stringify({
+      id: 1, nombre: 'Admin', apellido: 'Dumbo', email: 'admin@example.com',
+      activo: true, rol: 'Admin', fechaCreacion: new Date().toISOString(),
+    }));
   };
 
   beforeEach(() => {
-    localStorage.clear();
-  });
-
-  afterEach(() => {
-    httpMock.verify();
-    localStorage.clear();
-  });
-
-  const inicializar = () => {
+    vi.stubGlobal('localStorage', createLocalStorageMock());
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -49,32 +35,66 @@ describe('authInterceptor', () => {
     httpMock = TestBed.inject(HttpTestingController);
     authService = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
-  };
-
-  it('debe adjuntar Authorization Bearer solo a URLs que comienzan con API_BASE cuando la sesión está vigente', () => {
-    configurarSesionVigente();
-    inicializar();
-
-    http.get(`${API_BASE}/trabajadores`).subscribe();
-    const reqInterna = httpMock.expectOne(`${API_BASE}/trabajadores`);
-    expect(reqInterna.request.headers.get('Authorization')).toBe('Bearer mi-token-secreto');
-    reqInterna.flush([]);
-
-    http.get('https://api.externa.cl/datos').subscribe();
-    const reqExterna = httpMock.expectOne('https://api.externa.cl/datos');
-    expect(reqExterna.request.headers.has('Authorization')).toBe(false);
-    reqExterna.flush({});
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
   });
 
-  it('debe cerrar sesión con motivo expirada cuando un endpoint protegido devuelve 401', () => {
-    configurarSesionVigente();
-    inicializar();
-    const navigateSpy = vi.spyOn(router, 'navigate');
+  afterEach(() => {
+    authService.logout();
+    httpMock.verify();
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
 
-    http.get(`${API_BASE}/trabajadores`).subscribe({ error: () => {} });
+  it('sends Bearer authorization to protected API routes but not public or external URLs', () => {
+    configureSession();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    httpMock = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
 
-    const req = httpMock.expectOne(`${API_BASE}/trabajadores`);
-    req.flush(null, { status: 401, statusText: 'Unauthorized' });
+    http.get(`${API_BASE}/productos`).subscribe();
+    const protectedRequest = httpMock.expectOne(`${API_BASE}/productos`);
+    expect(protectedRequest.request.headers.get('Authorization')).toBe('Bearer my-token');
+    protectedRequest.flush([]);
+
+    http.post(`${API_URL}/login`, { email: 'user@example.com', password: 'secret' }).subscribe();
+    const loginRequest = httpMock.expectOne(`${API_URL}/login`);
+    expect(loginRequest.request.headers.has('Authorization')).toBe(false);
+    loginRequest.flush({});
+
+    http.get('https://api.example.com/data').subscribe();
+    const externalRequest = httpMock.expectOne('https://api.example.com/data');
+    expect(externalRequest.request.headers.has('Authorization')).toBe(false);
+    externalRequest.flush({});
+  });
+
+  it('logs out after a protected API request returns 401', () => {
+    configureSession();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    httpMock = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
+    router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    http.get(`${API_BASE}/productos`).subscribe({ error: () => undefined });
+    httpMock.expectOne(`${API_BASE}/productos`).flush(null, {
+      status: 401, statusText: 'Unauthorized',
+    });
 
     expect(authService.isAuthenticated()).toBe(false);
     expect(navigateSpy).toHaveBeenCalledWith(['/login'], {
@@ -82,37 +102,41 @@ describe('authInterceptor', () => {
     });
   });
 
-  it('NO debe cerrar sesión cuando /login devuelve 401', () => {
-    inicializar();
+  it('does not log out on 401 from the public login endpoint', () => {
     const logoutSpy = vi.spyOn(authService, 'logout');
-
-    http.post(`${API_URL}/login`, { correo: 'a@b.cl', contrasena: 'mal' }).subscribe({
-      error: () => {},
+    http.post(`${API_URL}/login`, { email: 'user@example.com', password: 'wrong' })
+      .subscribe({ error: () => undefined });
+    httpMock.expectOne(`${API_URL}/login`).flush(null, {
+      status: 401, statusText: 'Unauthorized',
     });
-
-    const req = httpMock.expectOne(`${API_URL}/login`);
-    req.flush(null, { status: 401, statusText: 'Unauthorized' });
-
     expect(logoutSpy).not.toHaveBeenCalled();
   });
 
-  it('NO debe cerrar sesión cuando un endpoint protegido devuelve 403 (se deja pasar al componente)', () => {
-    configurarSesionVigente();
-    inicializar();
-    const logoutSpy = vi.spyOn(authService, 'logout');
-
-    let statusRecibido = 0;
-    http.get(`${API_BASE}/trabajadores`).subscribe({
-      error: (err) => {
-        statusRecibido = err.status;
-      },
+  it('does not log out on 403 from a protected API route', () => {
+    configureSession();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
+    http = TestBed.inject(HttpClient);
+    httpMock = TestBed.inject(HttpTestingController);
+    authService = TestBed.inject(AuthService);
+    const logoutSpy = vi.spyOn(authService, 'logout');
+    let receivedStatus = 0;
 
-    const req = httpMock.expectOne(`${API_BASE}/trabajadores`);
-    req.flush(null, { status: 403, statusText: 'Forbidden' });
+    http.get(`${API_BASE}/productos`).subscribe({
+      error: error => receivedStatus = error.status,
+    });
+    httpMock.expectOne(`${API_BASE}/productos`).flush(null, {
+      status: 403, statusText: 'Forbidden',
+    });
 
     expect(logoutSpy).not.toHaveBeenCalled();
     expect(authService.isAuthenticated()).toBe(true);
-    expect(statusRecibido).toBe(403);
+    expect(receivedStatus).toBe(403);
   });
 });

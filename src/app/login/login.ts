@@ -30,13 +30,7 @@ export class Login implements OnInit {
   ngOnInit() {
     const params = this.route.snapshot.queryParamMap;
     if (params.get('registrado') === '1') {
-      this.successMessage.set(
-        'Cuenta creada. Ingresa con tu correo y tu RUT sin puntos ni guion como contraseña.'
-      );
-    } else if (params.get('contrasenaRestablecida') === '1') {
-      this.successMessage.set(
-        'Contraseña actualizada correctamente. Ya puedes iniciar sesión con tu nueva contraseña.'
-      );
+      this.successMessage.set('Cuenta creada. Ya puedes iniciar sesión con tu correo y contraseña.');
     } else if (params.get('sesion') === 'expirada') {
       this.successMessage.set('Tu sesión expiró. Inicia sesión nuevamente.');
     }
@@ -58,8 +52,11 @@ export class Login implements OnInit {
       next: () => {
         const rol = this.auth.role();
         if (rol && ROLE_HOME[rol]) {
-          const destino = rol === 'Cliente' ? '/' : ROLE_HOME[rol];
-          this.router.navigate([destino]);
+          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          const destino = returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
+            ? returnUrl
+            : ROLE_HOME[rol];
+          void this.router.navigateByUrl(destino);
         } else {
           this.auth.logout();
           this.loading.set(false);

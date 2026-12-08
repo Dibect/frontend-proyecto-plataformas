@@ -40,7 +40,7 @@
         <span>{{ etiquetaCuenta() }}</span>
       </a>
 
-      <a routerLink="/cliente" class="nav-link nav-cart">
+      <a [routerLink]="auth.isAuthenticated() ? '/cliente' : '/login'" class="nav-link nav-cart">
         <span class="cart-icon-wrap">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.8a1 1 0 0 0 1-.8L21 7H6" stroke-linecap="round" stroke-linejoin="round" />
@@ -78,5 +78,43 @@
       src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=85"
       alt="Estantería con verduras y frutas frescas de Dumbo Supermercados"
     />
+  </section>
+  <section id="catalogo" class="catalog">
+    <header class="catalog-heading">
+      <div>
+        <p class="hero-eyebrow">SELECCIÓN DUMBO</p>
+        <h2>Productos para tu hogar</h2>
+      </div>
+      <div class="category-filters">
+        <button type="button" (click)="cargarCatalogo()">Todos</button>
+        @for (categoria of categorias(); track categoria.id) {
+          <button type="button" (click)="cargarCatalogo(categoria.id)">{{ categoria.nombre }}</button>
+        }
+      </div>
+    </header>
+    @if (error()) { <p class="catalog-message error" role="alert">{{ error() }}</p> }
+    @if (cargando()) { <p class="catalog-message">Cargando productos…</p> }
+    @else if (productos().length === 0) { <p class="catalog-message">No encontramos productos para esta búsqueda.</p> }
+    @else {
+      <div class="product-grid">
+        @for (producto of productos(); track producto.id) {
+          <article class="product-card">
+            <div class="product-art" aria-hidden="true">✳</div>
+            <div class="product-details">
+              <span class="product-category">{{ producto.categoria }}</span>
+              <h3>{{ producto.nombre }}</h3>
+              <p>{{ producto.descripcion || 'Un favorito para tu hogar.' }}</p>
+              <div class="product-purchase">
+                <strong>{{ producto.precio | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong>
+                <button type="button" class="btn-add" [disabled]="producto.stock < 1" (click)="agregarAlCarrito(producto)">
+                  {{ producto.stock > 0 ? 'Agregar' : 'Agotado' }}
+                </button>
+              </div>
+              <small>{{ producto.stock }} disponibles</small>
+            </div>
+          </article>
+        }
+      </div>
+    }
   </section>
 </main>

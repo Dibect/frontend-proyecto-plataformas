@@ -1,26 +1,127 @@
-name: .NET Backend CI
+name: Frontend CI/CD
 
 on:
-  push:
-    branches: [ "main", "dev" ]
   pull_request:
-    branches: [ "main", "dev" ]
+    branches: [dev, main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  validate:
+    name: Tests and production build
     runs-on: ubuntu-latest
-
     steps:
-    - name: Descargar el código
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Configurar .NET 8
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: 8.0.x
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-    - name: Restaurar dependencias
-      run: dotnet restore ./Dumbo.API/Dumbo.API.csproj
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Compilar el Backend
-      run: dotnet build ./Dumbo.API/Dumbo.API.csproj -c Release --no-restore
+      - name: Run unit tests
+        run: npm test -- --watch=false
+
+      - name: Build Angular
+        run: npm run build
+
+  container-check:
+    name: Verify Docker image
+    if: github.event_name == 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image without publishing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          platforms: linux/amd64
+          tags: frontend-proyecto-plataformas:pr-${{ github.event.number }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    name: Publish image to Docker Hub
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/dumbo-frontend:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/dumbo-frontend:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to VM2 (192.168.3.28)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: publish
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sync compose & deploy dumbo_frontend
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          DEPLOY_DIR="/home/userpp/frontend"
+          IMAGE_FULL="${DOCKERHUB_USERNAME}/dumbo-frontend:sha-${GITHUB_SHA}"
+          mkdir -p "$DEPLOY_DIR"
+          cp -f docker-compose.yml "$DEPLOY_DIR/docker-compose.yml"
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          trap 'docker logout >/dev/null 2>&1 || true' EXIT
+          cd "$DEPLOY_DIR"
+          DOCKERHUB_IMAGE="$IMAGE_FULL" API_PROXY_TARGET="http://192.168.3.31:8080" docker compose pull dumbo_frontend
+          DOCKERHUB_IMAGE="$IMAGE_FULL" API_PROXY_TARGET="http://192.168.3.31:8080" docker compose up -d --no-deps dumbo_frontend
+          for attempt in $(seq 1 30); do
+            status="$(docker inspect --format='{{.State.Health.Status}}' dumbo_frontend 2>/dev/null || true)"
+            if [ "$status" = "healthy" ]; then
+              echo "dumbo_frontend desplegado y saludable ($GITHUB_SHA)"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs --tail 40 dumbo_frontend
+          exit 1

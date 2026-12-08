@@ -1,38 +1,24 @@
-import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
-import { AuthService } from './auth.service';
 import { API_BASE, API_URL } from '../api.config';
+import { AuthService } from './auth.service';
 
-const ENDPOINTS_AUTH_PUBLICOS = [
-  `${API_URL}/login`,
-  `${API_URL}/register`,
-  `${API_URL}/recuperar-contrasena`,
-  `${API_URL}/restablecer-contrasena`,
-];
+const PUBLIC_AUTH_ENDPOINTS = [`${API_URL}/login`, `${API_URL}/register`];
 
-function esEndpointPublicoAuth(url: string): boolean {
-  return ENDPOINTS_AUTH_PUBLICOS.some((endpoint) => url.startsWith(endpoint));
-}
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const auth = inject(AuthService);
+  const isApiRequest = request.url.startsWith(`${API_BASE}/`);
+  const isPublicAuth = PUBLIC_AUTH_ENDPOINTS.some(endpoint => request.url === endpoint);
+  const token = auth.token();
+  const hasSession = isApiRequest && !isPublicAuth && token && auth.isAuthenticated();
+  const authorizedRequest = hasSession
+    ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : request;
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService);
-  const esApiPropia = req.url.startsWith(API_BASE);
-  const token = authService.token();
-  const sesionVigente = authService.isAuthenticated();
-
-  let ibaAutenticado = false;
-
-  if (esApiPropia && token && sesionVigente) {
-    req = req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
-    ibaAutenticado = true;
-  }
-
-  return next(req).pipe(
+  return next(authorizedRequest).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && ibaAutenticado && !esEndpointPublicoAuth(req.url)) {
-        authService.logout('expirada');
-      }
+      if (error.status === 401 && hasSession) auth.logout('expirada');
       return throwError(() => error);
     })
   );

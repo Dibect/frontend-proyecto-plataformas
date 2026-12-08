@@ -1,40 +1,81 @@
 <div class="profile-page">
   <header class="profile-header">
     <a routerLink="/" class="brand" aria-label="Volver al inicio">
-      <span class="brand-badge">d</span>
-      <span class="brand-name">dumbo</span>
+      <span class="brand-badge">d</span><span class="brand-name">dumbo</span>
     </a>
     <a routerLink="/" class="back-link">&larr; Volver a la tienda</a>
   </header>
-
   <main class="profile-main">
     <section class="profile-card">
       <div class="profile-top">
-        <div class="avatar" aria-hidden="true">{{ iniciales() }}</div>
+        <div class="avatar" aria-hidden="true">{{ auth.user()?.nombre?.slice(0, 1)?.toUpperCase() || 'U' }}</div>
         <div class="profile-info">
           <span class="role-badge">{{ auth.role() }}</span>
-          <h1>{{ auth.user()?.nombreCompleto }}</h1>
-          @if (auth.user()?.correo) {
-            <p class="profile-email">{{ auth.user()?.correo }}</p>
-          }
+          <h1>{{ nombreCompleto() }}</h1>
+          <p class="profile-email">{{ auth.user()?.email }}</p>
         </div>
-        <button type="button" class="btn-logout" (click)="cerrarSesion()">
-          Cerrar sesión
-        </button>
+        <button type="button" class="btn-logout" (click)="cerrarSesion()">Cerrar sesión</button>
       </div>
     </section>
 
+    @if (error()) { <div class="account-alert account-alert--error" role="alert">{{ error() }}</div> }
+    @if (success()) { <div class="account-alert" role="status">{{ success() }}</div> }
+
     <section class="orders-card">
-      <div class="orders-header">
-        <h2>Mis pedidos</h2>
-      </div>
-      <div class="orders-empty">
-        <p class="orders-empty-title">Aún no tienes compras registradas</p>
-        <p class="orders-empty-sub">
-          Explora el catálogo de Dumbo Supermercados y recibe tus productos en casa.
-        </p>
-        <a routerLink="/" class="btn-shop">Ir a comprar &rarr;</a>
-      </div>
+      <div class="orders-header"><h2>Mi carrito</h2><span>{{ cart().totalUnidades }} unidades</span></div>
+      @if (loading() && cart().items.length === 0) {
+        <div class="orders-empty"><p>Cargando carrito…</p></div>
+      } @else if (cart().items.length === 0) {
+        <div class="orders-empty">
+          <p class="orders-empty-title">Tu carrito está vacío</p>
+          <p class="orders-empty-sub">Explora el catálogo y agrega tus productos favoritos.</p>
+          <a routerLink="/" class="btn-shop">Ir a comprar &rarr;</a>
+        </div>
+      } @else {
+        <div class="cart-items">
+          @for (item of cart().items; track item.productoId) {
+            <article class="cart-item">
+              <div><strong>{{ item.nombre }}</strong><small>{{ item.sku }} · {{ item.precioUnitario | currency:'CLP':'$':'1.0-0':'es-CL' }} c/u</small></div>
+              <div class="cart-quantity">
+                <button type="button" (click)="actualizarCantidad(item.productoId, item.cantidad - 1)" [disabled]="loading()">−</button>
+                <span>{{ item.cantidad }}</span>
+                <button type="button" (click)="actualizarCantidad(item.productoId, item.cantidad + 1)" [disabled]="loading() || item.cantidad >= item.stockDisponible">+</button>
+              </div>
+              <strong>{{ item.subtotalItem | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong>
+              <button type="button" class="remove-item" (click)="quitar(item.productoId)" [disabled]="loading()">Quitar</button>
+            </article>
+          }
+          <div class="cart-total"><span>Subtotal</span><strong>{{ cart().subtotal | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong></div>
+          <button type="button" class="remove-item" (click)="vaciarCarrito()" [disabled]="loading()">Vaciar carrito</button>
+        </div>
+        <form class="checkout-form" (ngSubmit)="finalizarCompra()">
+          <h3>Finalizar compra</h3>
+          <label>Dirección de entrega<textarea name="direccionEntrega" [(ngModel)]="direccionEntrega" maxlength="500" required rows="2"></textarea></label>
+          <label>Método de pago<select name="metodoPago" [(ngModel)]="metodoPago" required><option>Tarjeta</option><option>Transferencia</option><option>Efectivo</option></select></label>
+          <label>Observaciones (opcional)<textarea name="observaciones" [(ngModel)]="observaciones" maxlength="1000" rows="2"></textarea></label>
+          <button type="submit" class="btn-shop" [disabled]="loading()">Confirmar pedido</button>
+        </form>
+      }
+    </section>
+
+    <section class="orders-card">
+      <div class="orders-header"><h2>Mis pedidos</h2></div>
+      @if (orders().length === 0) {
+        <div class="orders-empty"><p class="orders-empty-title">Aún no tienes compras registradas</p><p class="orders-empty-sub">Tus pedidos aparecerán aquí.</p></div>
+      } @else {
+        <div class="order-list">
+          @for (order of orders(); track order.id) {
+            <article class="order-item">
+              <div class="order-heading"><strong>Pedido #{{ order.id }}</strong><span>{{ order.estado }}</span></div>
+              <small>{{ order.fechaPedido | date:'medium' }} · {{ order.metodoPago }} · {{ order.direccionEntrega }}</small>
+              @for (detail of order.detalles; track detail.productoId) {
+                <div class="order-line"><span>{{ detail.cantidad }} × {{ detail.nombreProducto }}</span><span>{{ detail.subtotal | currency:'CLP':'$':'1.0-0':'es-CL' }}</span></div>
+              }
+              <div class="order-line order-total"><strong>Total</strong><strong>{{ order.total | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong></div>
+            </article>
+          }
+        </div>
+      }
     </section>
   </main>
 </div>

@@ -4,11 +4,11 @@
     <button type="button" class="btn-logout" (click)="auth.logout()">Cerrar sesión</button>
   </header>
 
-  <p>Bienvenido: {{ auth.user()?.nombreCompleto }}</p>
+  <p>Bienvenido: {{ auth.user()?.nombre }} {{ auth.user()?.apellido }}</p>
   <p>Rol: {{ auth.role() }}</p>
   
   <div class="toolbar" style="margin-top: 20px;">
-    <a routerLink="/admin/trabajadores" class="btn-link">Gestionar trabajadores</a>
-    <a routerLink="/admin/trabajadores/nuevo" class="btn-link">Nuevo trabajador</a>
+    <a routerLink="/admin/inventario" class="btn-link">Gestionar productos</a>
+    <a routerLink="/admin/gestion" class="btn-link">Categorías, pedidos, usuarios y reportes</a>
   </div>
 </main>

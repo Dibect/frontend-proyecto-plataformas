@@ -10,6 +10,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { authGuard, roleGuard, guestGuard } from './auth.guard';
 import { AuthService } from './auth.service';
+import { createLocalStorageMock } from '../../../testing/local-storage';
 
 describe('Auth Guards', () => {
   let router: Router;
@@ -21,11 +22,12 @@ describe('Auth Guards', () => {
     }) as unknown as ActivatedRouteSnapshot;
 
   beforeEach(() => {
-    localStorage.clear();
+    vi.stubGlobal('localStorage', createLocalStorageMock());
   });
 
   afterEach(() => {
     localStorage.clear();
+    vi.unstubAllGlobals();
   });
 
   const inicializarContexto = () => {
@@ -42,7 +44,10 @@ describe('Auth Guards', () => {
       localStorage.setItem('dumbo_exp', new Date(Date.now() + 60_000).toISOString());
       localStorage.setItem(
         'dumbo_user',
-        JSON.stringify({ id: 1, correo: 'a@b.cl', nombreCompleto: 'Ana', rol: 'Cliente' })
+        JSON.stringify({
+          id: 1, nombre: 'Ana', apellido: 'Prueba', email: 'a@b.cl',
+          activo: true, fechaCreacion: new Date().toISOString(), rol: 'Cliente',
+        })
       );
 
       inicializarContexto();
@@ -74,15 +79,18 @@ describe('Auth Guards', () => {
         'dumbo_user',
         JSON.stringify({
           id: 1,
-          correo: 'admin@dumbo.cl',
-          nombreCompleto: 'Admin',
-          rol: 'Administrador',
+          nombre: 'Admin',
+          apellido: 'Dumbo',
+          email: 'admin@dumbo.cl',
+          activo: true,
+          fechaCreacion: new Date().toISOString(),
+          rol: 'Admin',
         })
       );
 
       inicializarContexto();
 
-      const route = crearRouteConRoles(['Administrador']);
+      const route = crearRouteConRoles(['Admin']);
       const resultado = TestBed.runInInjectionContext(() => roleGuard(route, mockState));
       expect(resultado).toBe(true);
     });
@@ -92,12 +100,15 @@ describe('Auth Guards', () => {
       localStorage.setItem('dumbo_exp', new Date(Date.now() + 60_000).toISOString());
       localStorage.setItem(
         'dumbo_user',
-        JSON.stringify({ id: 2, correo: 'cli@dumbo.cl', nombreCompleto: 'Cli', rol: 'Cliente' })
+        JSON.stringify({
+          id: 2, nombre: 'Cli', apellido: 'Prueba', email: 'cli@dumbo.cl',
+          activo: true, fechaCreacion: new Date().toISOString(), rol: 'Cliente',
+        })
       );
 
       inicializarContexto();
 
-      const route = crearRouteConRoles(['Administrador']);
+      const route = crearRouteConRoles(['Admin']);
       const resultado = TestBed.runInInjectionContext(() =>
         roleGuard(route, mockState)
       ) as UrlTree;
@@ -130,7 +141,10 @@ describe('Auth Guards', () => {
       localStorage.setItem('dumbo_exp', new Date(Date.now() - 10_000).toISOString());
       localStorage.setItem(
         'dumbo_user',
-        JSON.stringify({ id: 1, correo: 'cli@dumbo.cl', nombreCompleto: 'Cli', rol: 'Cliente' })
+        JSON.stringify({
+          id: 1, nombre: 'Cli', apellido: 'Prueba', email: 'cli@dumbo.cl',
+          activo: true, fechaCreacion: new Date().toISOString(), rol: 'Cliente',
+        })
       );
 
       inicializarContexto();
@@ -141,16 +155,19 @@ describe('Auth Guards', () => {
       expect(resultado).toBe(true);
     });
 
-    it('debe redirigir a /admin si hay sesión de Administrador', () => {
+    it('debe redirigir a /admin si hay sesión de Admin', () => {
       localStorage.setItem('dumbo_token', 'token-valido');
       localStorage.setItem('dumbo_exp', new Date(Date.now() + 60_000).toISOString());
       localStorage.setItem(
         'dumbo_user',
         JSON.stringify({
           id: 1,
-          correo: 'admin@dumbo.cl',
-          nombreCompleto: 'Admin',
-          rol: 'Administrador',
+          nombre: 'Admin',
+          apellido: 'Dumbo',
+          email: 'admin@dumbo.cl',
+          activo: true,
+          fechaCreacion: new Date().toISOString(),
+          rol: 'Admin',
         })
       );
 
@@ -162,25 +179,28 @@ describe('Auth Guards', () => {
       expect(router.serializeUrl(resultado)).toBe('/admin');
     });
 
-    it('debe redirigir a /trabajador si hay sesión de Trabajador', () => {
+    it('debe redirigir a /login cuando el rol guardado no es válido', () => {
       localStorage.setItem('dumbo_token', 'token-valido');
       localStorage.setItem('dumbo_exp', new Date(Date.now() + 60_000).toISOString());
       localStorage.setItem(
         'dumbo_user',
         JSON.stringify({
           id: 2,
-          correo: 'trab@dumbo.cl',
-          nombreCompleto: 'Trab',
-          rol: 'Trabajador',
+          nombre: 'Desconocido',
+          apellido: 'Usuario',
+          email: 'unknown@dumbo.cl',
+          activo: true,
+          fechaCreacion: new Date().toISOString(),
+          rol: 'Unknown',
         })
       );
 
       inicializarContexto();
 
       const resultado = TestBed.runInInjectionContext(() =>
-        guestGuard({} as ActivatedRouteSnapshot, mockState)
+        roleGuard(crearRouteConRoles(['Admin']), mockState)
       ) as UrlTree;
-      expect(router.serializeUrl(resultado)).toBe('/trabajador');
+      expect(router.serializeUrl(resultado)).toBe('/login');
     });
 
     it('debe redirigir a /cliente si hay sesión de Cliente', () => {
@@ -188,7 +208,10 @@ describe('Auth Guards', () => {
       localStorage.setItem('dumbo_exp', new Date(Date.now() + 60_000).toISOString());
       localStorage.setItem(
         'dumbo_user',
-        JSON.stringify({ id: 3, correo: 'cli@dumbo.cl', nombreCompleto: 'Cli', rol: 'Cliente' })
+        JSON.stringify({
+          id: 3, nombre: 'Cli', apellido: 'Prueba', email: 'cli@dumbo.cl',
+          activo: true, fechaCreacion: new Date().toISOString(), rol: 'Cliente',
+        })
       );
 
       inicializarContexto();

@@ -9,11 +9,12 @@ import { AuthService } from '../core/auth/auth.service';
   template: `
     <div style="padding: 20px; font-family: sans-serif;">
       <h1>Panel de Administración</h1>
-      <p>Bienvenido: {{ auth.user()?.nombreCompleto }}</p>
+      <p>Bienvenido: {{ auth.user()?.nombre }} {{ auth.user()?.apellido }}</p>
       <p>Rol: {{ auth.role() }}</p>
       <div style="margin-bottom: 20px;">
-        <a routerLink="/admin/trabajadores">Gestionar trabajadores</a>
+        <a routerLink="/admin/inventario">Gestionar productos</a>
       </div>
+      <div style="margin-bottom: 20px;"><a routerLink="/admin/gestion">Categorías, pedidos, usuarios y reportes</a></div>
       <button (click)="auth.logout()">Cerrar sesión</button>
     </div>
   `
