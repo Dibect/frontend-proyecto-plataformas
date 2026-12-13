@@ -8,7 +8,7 @@ Aplicación Angular 21 desplegada como imagen multi-stage (Node.js para compilar
 - `src/app/core/api.models.ts` y `api.service.ts`: DTOs y cliente HTTP del backend.
 - `src/app/core/auth`: sesión, autorización por rol e interceptor Bearer.
 - `Dockerfile` y `nginx.conf`: build de producción, fallback SPA y proxy inverso de API.
-- `.github/workflows/ci-cd.yml`: validación en PR y publicación/despliegue al integrar a `dev`.
+- `.github/workflows/ci-cd.yml`: validación en PR y publicación/despliegue al integrar a `main`.
 
 Los diagramas de mockups y las fichas REQ de los Hitos 1 y 2 no están en este repositorio (solo está el modelo ER). Por eso, la correspondencia visual y la cobertura completa de cada REQ deben cotejarse con esos artefactos durante la defensa.
 
@@ -34,12 +34,15 @@ La imagen contiene Angular compilado y Nginx; el backend sigue siendo un servici
 
 Variables disponibles:
 
-| Variable           | Valor por defecto                     | Uso                                                                             |
-| ------------------ | ------------------------------------- | ------------------------------------------------------------------------------- |
-| `APP_PORT`         | `4200`                                | Puerto publicado en el host                                                     |
-| `API_PROXY_TARGET` | `http://dumbo_api:8080`               | Origen del backend, sin sufijo `/api`                                           |
-| `DOCKER_NETWORK`   | `dumbo_network`                       | Red Docker externa compartida si la API corre en otro contenedor del mismo host |
-| `DOCKERHUB_IMAGE`  | `frontend-proyecto-plataformas:local` | Nombre de imagen para Compose                                                   |
+| Variable                          | Valor por defecto                     | Uso                                                                             |
+| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------- |
+| `APP_PORT`                        | `4200`                                | Puerto publicado en el host                                                     |
+| `API_PROXY_TARGET`                | `http://dumbo_api:8080`               | Origen del backend, sin sufijo `/api`                                           |
+| `DOCKER_NETWORK`                  | `dumbo_network`                       | Red Docker externa compartida si la API corre en otro contenedor del mismo host |
+| `DOCKERHUB_IMAGE`                 | `frontend-proyecto-plataformas:local` | Nombre de imagen para Compose                                                   |
+| `MYSQL_ROOT_PASSWORD`             | Placeholder de `.env.example`         | Contraseña raíz de la réplica en la VM frontend                                 |
+| `MYSQL_REPLICATION_USER/PASSWORD` | `dumbo_repl` / secreto                | Credenciales del canal GTID entre principal y réplica                           |
+| `MYSQL_EXPORTER_PASSWORD`         | Secreto                               | Usuario usado solo por `mysqld-exporter`                                        |
 
 Para usar el backend como contenedor en el mismo host, crea o reutiliza la red compartida antes de iniciar el frontend:
 
@@ -54,23 +57,23 @@ Nginx aplica `try_files ... /index.html` para que rutas Angular como `/admin/ges
 
 ## CI/CD en GitHub Actions
 
-`.github/workflows/ci-cd.yml` ejecuta pruebas, build Angular y build Docker en cada Pull Request dirigido a `dev`; no publica ni despliega desde un PR. Cuando el PR aprobado se integra (merge) en `dev`, publica la imagen en Docker Hub con tags `latest` y `sha-<commit>` y despliega ese tag de commit en la VM vía SSH. Requiere que el repositorio tenga protección de rama para exigir aprobación y checks antes del merge. Una aprobación sin merge no despliega.
+`.github/workflows/ci-cd.yml` ejecuta pruebas, build Angular y build Docker en cada Pull Request dirigido a `main`; no publica ni despliega desde un PR. Cuando el PR aprobado se integra (merge) en `main`, publica la imagen en Docker Hub con tags `latest` y `sha-<commit>` y despliega ese tag de commit en la VM frontend vía SSH. Requiere que el repositorio tenga protección de rama para exigir aprobación y el job `validate` antes del merge. Una aprobación sin merge no despliega.
 
 Configura en `Settings → Secrets and variables → Actions`:
 
-| Tipo     | Nombre               | Valor                                                                              |
-| -------- | -------------------- | ---------------------------------------------------------------------------------- |
-| Variable | `DOCKERHUB_IMAGE`    | Imagen completa en minúsculas, por ejemplo `usuario/frontend-proyecto-plataformas` |
-| Secret   | `DOCKERHUB_USERNAME` | Usuario Docker Hub                                                                 |
-| Secret   | `DOCKERHUB_TOKEN`    | Token Docker Hub con permisos de lectura/escritura                                 |
-| Secret   | `VM_HOST`            | IP o DNS de la VM frontend accesible desde GitHub Actions                          |
-| Secret   | `VM_USER`            | Usuario SSH con permiso para ejecutar Docker                                       |
-| Secret   | `VM_SSH_KEY`         | Clave privada SSH dedicada al deploy                                               |
-| Secret   | `VM_PORT`            | Opcional; `22` por defecto                                                         |
-| Variable | `VM_SSH_FINGERPRINT` | Opcional; fingerprint SHA256 del host SSH para validar su identidad                |
-| Variable | `APP_PORT`           | Opcional; `80` por defecto                                                         |
-| Variable | `API_PROXY_TARGET`   | Opcional; por defecto `http://dumbo_api:8080`                                      |
-| Variable | `DOCKER_NETWORK`     | Opcional; por defecto `dumbo_network`                                              |
+| Tipo     | Nombre               | Valor                                                               |
+| -------- | -------------------- | ------------------------------------------------------------------- |
+| Variable | `DOCKERHUB_IMAGE`    | Imagen completa en minúsculas, por ejemplo `usuario/dumbo-frontend` |
+| Secret   | `DOCKERHUB_USERNAME` | Usuario Docker Hub                                                  |
+| Secret   | `DOCKERHUB_TOKEN`    | Token Docker Hub con permisos de lectura/escritura                  |
+| Secret   | `VM_HOST`            | IP o DNS de la VM frontend accesible desde GitHub Actions           |
+| Secret   | `VM_USER`            | Usuario SSH con permiso para ejecutar Docker                        |
+| Secret   | `VM_SSH_KEY`         | Clave privada SSH dedicada al deploy                                |
+| Secret   | `VM_PORT`            | Opcional; `22` por defecto                                          |
+| Variable | `VM_SSH_FINGERPRINT` | Opcional; fingerprint SHA256 del host SSH para validar su identidad |
+| Variable | `APP_PORT`           | Opcional; `80` por defecto                                          |
+| Variable | `API_PROXY_TARGET`   | Opcional; por defecto `http://dumbo_api:8080`                       |
+| Variable | `DOCKER_NETWORK`     | Opcional; por defecto `dumbo_network`                               |
 
 La VM debe tener Docker y aceptar conexiones SSH desde runners GitHub-hosted. El workflow crea la red si no existe, reemplaza solo el contenedor `dumbo_frontend` y espera su healthcheck. No reinicia ni modifica el backend o la base de datos. Para una VM detrás de VPN/firewall, configura un self-hosted runner y cambia el job `deploy` a ese runner.
 
@@ -80,7 +83,7 @@ El contenedor incluye healthcheck y una etiqueta útil para filtrar métricas, p
 
 ## Checklist de defensa Hito 3
 
-1. **Demo CI/CD:** en `src/app/home/home.html`, cambia el texto del titular `Tu súper, más cerca.` por otro texto visible; commit a una rama, abre PR a `dev`, espera los checks y aprobación del compañero, y luego integra el PR. El workflow publica la imagen y despliega al completar el merge. La aprobación por sí sola no inicia el despliegue.
+1. **Demo CI/CD:** en `src/app/home/home.html`, cambia el texto del titular `Tu súper, más cerca.` por otro texto visible; commit a una rama, abre PR a `main`, espera el job `validate` y la aprobación del compañero, y luego integra el PR. El workflow publica la imagen y despliega al completar el merge. La aprobación por sí sola no inicia el despliegue.
 2. **Flujos contra backend:** abre la URL de la VM, confirma catálogo y categorías; inicia sesión con una cuenta real `Admin` y comprueba alta/edición/baja de producto, categorías, cambio de estado de pedido, gestión de usuarios y reportes. Con una cuenta `Cliente`, comprueba registro/inicio de sesión, carrito, checkout y pedidos. Verifica los mensajes de carga/éxito/error y confirma altas con el equipo en la base de datos réplica. Si falla, revisa `API_PROXY_TARGET`, logs de Nginx y backend y la pestaña Network del navegador.
 3. **Grafana:** abre el dashboard configurado para Node Exporter y cAdvisor, selecciona el host frontend y filtra CPU, memoria, red y estado del contenedor `dumbo_frontend`. Como verificación complementaria en la VM: `docker ps`, `docker inspect dumbo_frontend` y `docker logs dumbo_frontend`. Esta visualización requiere que el stack de monitoreo tenga configurados previamente los scrape targets y dashboards.
 

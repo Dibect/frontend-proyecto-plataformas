@@ -1,0 +1,18 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:35:00.000Z" version="1.0">
+  <diagram id="c4-checkout" name="C4 - Checkout">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900">
+      <root><mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;ClienteComponent&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="80" y="80" width="220" height="70" as="geometry"/></mxCell>
+        <mxCell id="3" value="&lt;b&gt;orderController.checkout&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="420" y="80" width="220" height="70" as="geometry"/></mxCell>
+        <mxCell id="4" value="&lt;b&gt;orderService.checkout&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="760" y="80" width="220" height="70" as="geometry"/></mxCell>
+        <mxCell id="5" value="&lt;b&gt;MySQL principal&lt;/b&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1100" y="80" width="220" height="70" as="geometry"/></mxCell>
+        <mxCell id="6" value="1. POST /api/pedidos/checkout&lt;br&gt;direccionEntrega, metodoPago, observaciones" style="text;html=1;align=left;" vertex="1" parent="1"><mxGeometry x="100" y="220" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="7" value="2. auth JWT; validar usuario y body" style="text;html=1;align=left;" vertex="1" parent="1"><mxGeometry x="420" y="310" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="8" value="3. SET SERIALIZABLE + BEGIN" style="text;html=1;align=left;" vertex="1" parent="1"><mxGeometry x="760" y="400" width="280" height="60" as="geometry"/></mxCell>
+        <mxCell id="9" value="4. SELECT carrito JOIN productos FOR UPDATE" style="text;html=1;align=left;" vertex="1" parent="1"><mxGeometry x="1100" y="490" width="300" height="60" as="geometry"/></mxCell>
+        <mxCell id="10" value="5. Validar activo y stock; crear pedido y detalles; descontar stock; vaciar carrito" style="text;html=1;align=left;" vertex="1" parent="1"><mxGeometry x="760" y="580" width="380" height="70" as="geometry"/></mxCell>
+        <mxCell id="11" value="6. COMMIT; hidratar pedido; responder 201" style="text;html=1;align=left;" vertex="1" parent="1"><mxGeometry x="420" y="670" width="300" height="60" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

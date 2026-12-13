@@ -2,10 +2,10 @@ name: Frontend CI/CD
 
 on:
   pull_request:
-    branches: [dev, main]
+    branches: [main]
     types: [opened, synchronize, reopened]
   push:
-    branches: [dev, main]
+    branches: [main]
 
 permissions:
   contents: read
@@ -62,7 +62,7 @@ jobs:
 
   publish:
     name: Publish image to Docker Hub
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: validate
     runs-on: ubuntu-latest
     steps:
@@ -93,7 +93,7 @@ jobs:
 
   deploy:
     name: Deploy to VM2 (192.168.3.28)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: publish
     runs-on: self-hosted
     steps:
@@ -110,6 +110,7 @@ jobs:
           IMAGE_FULL="${DOCKERHUB_USERNAME}/dumbo-frontend:sha-${GITHUB_SHA}"
           mkdir -p "$DEPLOY_DIR"
           cp -f docker-compose.yml "$DEPLOY_DIR/docker-compose.yml"
+          cp -rf mysql "$DEPLOY_DIR/"
           printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
           trap 'docker logout >/dev/null 2>&1 || true' EXIT
           cd "$DEPLOY_DIR"

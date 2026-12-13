@@ -1,0 +1,20 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:35:00.000Z" version="1.0">
+  <diagram id="c2-dumbo" name="C2 - Contenedores">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="10" value="&lt;b&gt;Cliente / Administrador&lt;/b&gt;&lt;br&gt;[Persona]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427B;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="40" width="300" height="110" as="geometry"/></mxCell>
+        <mxCell id="11" value="&lt;b&gt;Frontend Angular&lt;/b&gt;&lt;br&gt;[Contenedor: Nginx]&lt;br&gt;VM frontend: SPA, /api proxy, healthcheck" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="130" y="260" width="300" height="140" as="geometry"/></mxCell>
+        <mxCell id="12" value="&lt;b&gt;API Dumbo&lt;/b&gt;&lt;br&gt;[Contenedor: Node.js 22 / Express]&lt;br&gt;JWT, catálogo, carrito, pedidos y reportes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="260" width="300" height="140" as="geometry"/></mxCell>
+        <mxCell id="13" value="&lt;b&gt;MySQL principal&lt;/b&gt;&lt;br&gt;[Contenedor: MySQL 8.4]&lt;br&gt;Escrituras y datos autorizados" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="520" width="300" height="150" as="geometry"/></mxCell>
+        <mxCell id="14" value="&lt;b&gt;MySQL réplica&lt;/b&gt;&lt;br&gt;[Contenedor externo]&lt;br&gt;Lectura; read_only y super_read_only" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1050" y="520" width="300" height="150" as="geometry"/></mxCell>
+        <mxCell id="15" value="&lt;b&gt;Prometheus + Grafana&lt;/b&gt;&lt;br&gt;[Contenedores]&lt;br&gt;/metrics, Node Exporter y cAdvisor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6C8EBF;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="130" y="520" width="300" height="150" as="geometry"/></mxCell>
+        <mxCell id="16" value="HTTPS / JSON" style="endArrow=block;html=1;exitX=0;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="10" target="11"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="17" value="/api vía Nginx" style="endArrow=block;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="11" target="12"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="18" value="Escribe / lee cuando aplica" style="endArrow=block;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="12" target="13"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="19" value="Replicación GTID; lectura solo de usuarios replica" style="endArrow=block;html=1;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="13" target="14"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="20" value="/metrics y exporters" style="endArrow=block;html=1;dashed=1;exitX=0;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="12" target="15"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,68 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:35:00.000Z" version="1.0">
+  <diagram id="p1" name="C1 - Contexto">
+    <mxGraphModel dx="1200" dy="800" grid="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="2" value="&lt;b&gt;Dumbo Supermercados&lt;/b&gt;&lt;br&gt;Catálogo, carrito, pedidos e inventario" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168BD;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="500" y="330" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="3" value="&lt;b&gt;Cliente&lt;/b&gt;&lt;br&gt;Compra y consulta pedidos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427B;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="90" y="100" width="220" height="140" as="geometry"/></mxCell>
+      <mxCell id="4" value="&lt;b&gt;Administrador&lt;/b&gt;&lt;br&gt;Gestiona productos, categorías, usuarios, pedidos y reportes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427B;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="990" y="100" width="240" height="140" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+  <diagram id="p2" name="C2 - Contenedores">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="10" value="&lt;b&gt;Frontend Angular + Nginx&lt;/b&gt;&lt;br&gt;VM frontend; /api proxy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="100" y="260" width="300" height="140" as="geometry"/></mxCell>
+      <mxCell id="11" value="&lt;b&gt;API Node.js/Express&lt;/b&gt;&lt;br&gt;JWT, catálogo, carrito y pedidos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="260" width="300" height="140" as="geometry"/></mxCell>
+      <mxCell id="12" value="&lt;b&gt;MySQL principal&lt;/b&gt;&lt;br&gt;Escrituras" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="520" width="300" height="150" as="geometry"/></mxCell>
+      <mxCell id="13" value="&lt;b&gt;MySQL réplica&lt;/b&gt;&lt;br&gt;Lectura / read-only" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1050" y="520" width="300" height="150" as="geometry"/></mxCell>
+      <mxCell id="14" value="&lt;b&gt;Prometheus + Grafana&lt;/b&gt;&lt;br&gt;Métricas y dashboards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6C8EBF;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="100" y="520" width="300" height="150" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+  <diagram id="p3" name="C3 - Backend">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="20" value="&lt;b&gt;Express App&lt;/b&gt;&lt;br&gt;src/app.js" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="40" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="21" value="&lt;b&gt;Routes / Middleware&lt;/b&gt;&lt;br&gt;Zod, JWT y roles" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="650" y="230" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="22" value="Auth, Catalog, Cart, Order, Admin y Report Services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="400" y="450" width="800" height="180" as="geometry"/></mxCell>
+      <mxCell id="23" value="writeDb / readDb" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="720" width="300" height="130" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+  <diagram id="p4" name="C3 - Frontend">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="30" value="&lt;b&gt;Router / Guards&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="40" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="31" value="Home, Login, Register, Cliente" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="100" y="260" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="32" value="Admin, Inventario, Gestión" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="450" y="260" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="33" value="AuthService / Interceptor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="800" y="260" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="34" value="ApiService / DTOs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="1150" y="260" width="300" height="130" as="geometry"/></mxCell>
+      <mxCell id="35" value="&lt;b&gt;Nginx&lt;/b&gt;&lt;br&gt;SPA fallback y proxy /api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="520" width="300" height="130" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+  <diagram id="p5" name="C4 - Checkout">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="40" value="ClienteComponent → POST /api/pedidos/checkout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="100" y="100" width="300" height="90" as="geometry"/></mxCell>
+      <mxCell id="41" value="orderController → authenticate + validate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="480" y="100" width="300" height="90" as="geometry"/></mxCell>
+      <mxCell id="42" value="SERIALIZABLE → carrito FOR UPDATE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="860" y="100" width="300" height="90" as="geometry"/></mxCell>
+      <mxCell id="43" value="Insertar pedido/detalles, descontar stock, vaciar carrito, COMMIT" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="480" y="400" width="300" height="160" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+  <diagram id="p6" name="Operación CI/CD">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="50" value="Push/merge a dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427B;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="80" y="320" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="51" value="validate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="420" y="320" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="52" value="publish: SHA + latest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="760" y="320" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="53" value="deploy backend/ frontend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1100" y="320" width="220" height="120" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+  <diagram id="p7" name="Operación Replicación">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="60" value="API writeDb" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="80" y="320" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="61" value="MySQL principal" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="500" y="320" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="62" value="MySQL réplica&lt;br&gt;read_only=ON / super_read_only=ON" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="920" y="320" width="220" height="120" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+  <diagram id="p8" name="Operación Monitoreo">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+      <mxCell id="70" value="/metrics + /health" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="80" y="220" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="71" value="Node Exporter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="80" y="420" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="72" value="cAdvisor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="80" y="620" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="73" value="Prometheus" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="500" y="420" width="220" height="120" as="geometry"/></mxCell>
+      <mxCell id="74" value="Grafana" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="900" y="420" width="220" height="120" as="geometry"/></mxCell>
+    </root></mxGraphModel>
+  </diagram>
+</mxfile>
