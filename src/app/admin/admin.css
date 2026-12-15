@@ -1,10 +1,10 @@
 :host {
-  --verde-oscuro: #133928;
-  --verde-oscuro-hover: #0d2a1d;
-  --verde-lima: #d6f166;
-  --fondo-suave: #edf2ea;
-  --texto-secundario: #526158;
-  --borde-suave: #e2e8e3;
+  --verde-oscuro: #0b4f32;
+  --verde-oscuro-hover: #073d27;
+  --verde-lima: #84cc16;
+  --fondo-suave: #f0f8f2;
+  --texto-secundario: #64746b;
+  --borde-suave: #e4ece7;
   display: block;
 }
 
@@ -204,4 +204,67 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+.admin-page {
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(132, 204, 22, 0.1), transparent 25%),
+    #f0f8f2;
+}
+
+.admin-card,
+.actions-card {
+  border-color: #e4ece7;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.admin-card {
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.admin-card:hover,
+.actions-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.avatar {
+  color: #fff;
+  background: linear-gradient(145deg, #0b4f32, #10b981);
+  box-shadow: 0 8px 18px rgba(11, 79, 50, 0.18);
+}
+
+.role-badge {
+  color: #08784e;
+  background: #e7f8ee;
+}
+
+.admin-info h1 {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+
+.btn-link {
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0b4f32, #10b981);
+  box-shadow: 0 6px 14px rgba(11, 79, 50, 0.14);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.btn-link:hover {
+  background: linear-gradient(135deg, #073d27, #0b8b61);
+  box-shadow: 0 9px 20px rgba(11, 79, 50, 0.2);
+  transform: translateY(-2px);
+}
+
+.btn-link-secondary {
+  border-color: #dce9df;
+  color: #0b4f32;
+  background: #f1f8f2;
+  box-shadow: none;
+}
+
+.btn-link-secondary:hover {
+  color: #073d27;
+  background: #e7f5e9;
 }

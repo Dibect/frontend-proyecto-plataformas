@@ -1,147 +1,86 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { Register } from './register';
 import { API_URL } from '../core/api.config';
+import { AuthService } from '../core/auth/auth.service';
+import { createLocalStorageMock } from '../../testing/local-storage';
 
 describe('Register', () => {
   let component: Register;
-  let fixture: ComponentFixture<Register>;
-  let httpMock: HttpTestingController;
+  let http: HttpTestingController;
   let router: Router;
+  let auth: AuthService;
 
   beforeEach(async () => {
+    vi.stubGlobal('localStorage', createLocalStorageMock());
     await TestBed.configureTestingModule({
       imports: [Register],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Register);
-    component = fixture.componentInstance;
-    httpMock = TestBed.inject(HttpTestingController);
+    component = TestBed.createComponent(Register).componentInstance;
+    http = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
+    auth = TestBed.inject(AuthService);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    fixture.detectChanges();
   });
 
   afterEach(() => {
-    httpMock.verify();
+    auth.logout();
+    http.verify();
+    localStorage.clear();
+    vi.unstubAllGlobals();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('debe tener el formulario inválido inicialmente', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
-    const boton = compiled.querySelector('button[type="submit"]') as HTMLButtonElement;
-    expect(component.form.invalid).toBe(true);
-    expect(boton.disabled).toBe(false);
-  });
-
-  it('debe marcar errores y enfocar el primer campo inválido al enviar incompleto', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
-    const nombresInput = compiled.querySelector('#nombres') as HTMLInputElement;
-    const focusSpy = vi.spyOn(nombresInput, 'focus');
-
-    component.form.patchValue({
-      rut: '12345678-5',
-      nombres: '',
+  it('creates an account using the backend DTO and saves its session', async () => {
+    component.form.setValue({
+      nombre: ' Ana ',
+      apellido: ' Pérez ',
+      email: 'ana@example.com',
+      password: 'password123',
     });
-
-    component.onSubmit();
-    fixture.detectChanges();
-
-    httpMock.expectNone(`${API_URL}/register`);
-    expect(component.form.controls.nombres.touched).toBe(true);
-    expect(component.form.controls.correo.touched).toBe(true);
-    expect(focusSpy).toHaveBeenCalled();
-  });
-
-  it('debe rechazar un RUT con formato inválido', () => {
-    component.form.patchValue({
-      rut: 'xx12345678-5yy',
-      nombres: 'Juan',
-      apellidos: 'Pérez',
-      telefono: '912345678',
-      correo: 'juan@test.com',
-    });
-
-    expect(component.form.controls.rut.invalid).toBe(true);
-    expect(component.form.controls.rut.errors).toEqual({ rut: true });
-  });
-
-  it('debe redireccionar a login en autoregistro tras registrar con éxito', async () => {
-    component.modo.set('autoregistro');
-
-    component.form.patchValue({
-      rut: '12345678-5',
-      nombres: 'Juan',
-      apellidos: 'Pérez',
-      telefono: '912345678',
-      correo: 'juan@test.com',
-    });
-
     component.onSubmit();
 
-    const req = httpMock.expectOne(`${API_URL}/register`);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.body).toEqual({
-      rut: '12345678-5',
-      nombres: 'Juan',
-      apellidos: 'Pérez',
-      telefono: '+56912345678',
-      correo: 'juan@test.com',
+    const request = http.expectOne(`${API_URL}/register`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      nombre: 'Ana',
+      apellido: 'Pérez',
+      email: 'ana@example.com',
+      password: 'password123',
+    });
+    request.flush({
+      token: 'jwt',
+      expiraEn: new Date(Date.now() + 60_000).toISOString(),
+      usuario: {
+        id: 2, nombre: 'Ana', apellido: 'Pérez', email: 'ana@example.com',
+        rol: 'Cliente', activo: true, fechaCreacion: new Date().toISOString(),
+      },
     });
 
-    req.flush({});
-
-    await fixture.whenStable();
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
-      queryParams: { registrado: '1' },
-    });
+    expect(auth.role()).toBe('Cliente');
+    expect(router.navigate).toHaveBeenCalledWith(['/cliente']);
   });
 
-  it('debe mostrar mensaje, resetear form y enfocar rut en modo trabajador tras éxito', async () => {
-    component.modo.set('trabajador');
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-    const rutInput = compiled.querySelector('#rut') as HTMLInputElement;
-    const focusSpy = vi.spyOn(rutInput, 'focus');
-
-    component.form.patchValue({
-      rut: '12.345.678-5',
-      nombres: 'Juan',
-      apellidos: 'Pérez',
-      telefono: '912345678',
-      correo: 'juan@test.com',
-    });
-
+  it('blocks invalid registrations before making a request', () => {
     component.onSubmit();
-    httpMock.expectOne(`${API_URL}/register`).flush({});
-
-    await fixture.whenStable();
-    expect(component.successMessage()).toContain('12345678-5');
-    expect(component.successMessage()).toContain('Cliente');
-    expect(component.form.value.rut).toBe('');
-    expect(focusSpy).toHaveBeenCalled();
+    http.expectNone(`${API_URL}/register`);
+    expect(component.form.controls.nombre.touched).toBe(true);
   });
 
-  it('debe mostrar error 409 desde el backend', async () => {
-    component.form.patchValue({
-      rut: '12345678-5',
-      nombres: 'Juan',
-      apellidos: 'Pérez',
-      telefono: '912345678',
-      correo: 'juan@test.com',
+  it('shows the backend conflict message', async () => {
+    component.form.setValue({
+      nombre: 'Ana',
+      apellido: 'Pérez',
+      email: 'ana@example.com',
+      password: 'password123',
     });
-
     component.onSubmit();
-    httpMock.expectOne(`${API_URL}/register`).flush(null, { status: 409, statusText: 'Conflict' });
-
-    await fixture.whenStable();
-    expect(component.errorMessage()).toBe('El RUT o el correo ya está registrado.');
+    http.expectOne(`${API_URL}/register`).flush(
+      { message: 'Ya existe una cuenta con ese correo electrónico.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+    expect(component.errorMessage()).toBe('Ya existe una cuenta con ese correo electrónico.');
   });
 });

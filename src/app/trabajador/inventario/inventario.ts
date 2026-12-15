@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import {
   CategoriaInventario,
@@ -18,9 +19,6 @@ interface FormularioProducto {
   descripcion: string;
   precio: string;
   stock: string;
-  urlImagen: string;
-  presentacion: string;
-  precioAnterior: string;
   categoriaId: string;
 }
 
@@ -30,9 +28,6 @@ const FORMULARIO_VACIO: FormularioProducto = {
   descripcion: '',
   precio: '',
   stock: '',
-  urlImagen: '',
-  presentacion: '',
-  precioAnterior: '',
   categoriaId: '',
 };
 
@@ -61,6 +56,7 @@ export class Inventario implements OnInit, OnDestroy {
   readonly confirmarProductoAbierto = signal(false);
   readonly confirmarCsvAbierto = signal(false);
   readonly formulario = signal<FormularioProducto>({ ...FORMULARIO_VACIO });
+  readonly editandoProductoId = signal<number | null>(null);
   readonly archivoPendiente = signal<File | null>(null);
   readonly resultadoImportacion = signal<ResultadoImportacionProductos | null>(null);
   readonly cantidadPaginas = computed(() =>
@@ -140,8 +136,39 @@ export class Inventario implements OnInit, OnDestroy {
   abrirFormulario(): void {
     this.error.set(null);
     this.mensaje.set(null);
-    this.formulario.set({ ...FORMULARIO_VACIO });
+    this.editandoProductoId.set(null);
+    this.formulario.set({
+      ...FORMULARIO_VACIO,
+      categoriaId: String(this.listado()?.categorias[0]?.id ?? ''),
+    });
     this.modalProductoAbierto.set(true);
+  }
+
+  editarProducto(producto: NonNullable<ListadoInventario['productos']>[number]): void {
+    this.error.set(null);
+    this.mensaje.set(null);
+    this.editandoProductoId.set(producto.id);
+    this.formulario.set({
+      sku: producto.sku,
+      nombre: producto.nombre,
+      descripcion: producto.descripcion ?? '',
+      precio: String(producto.precio),
+      stock: String(producto.stock),
+      categoriaId: String(producto.categoriaId),
+    });
+    this.modalProductoAbierto.set(true);
+  }
+
+  eliminarProducto(producto: NonNullable<ListadoInventario['productos']>[number]): void {
+    if (!window.confirm(`¿Eliminar el producto "${producto.nombre}"?`)) return;
+    this.error.set(null);
+    this.productosService.eliminar(producto.id).subscribe({
+      next: () => {
+        this.mensaje.set('Producto eliminado.');
+        this.cargarProductos();
+      },
+      error: (error: unknown) => this.error.set(this.mensajeError(error)),
+    });
   }
 
   cerrarFormulario(): void {
@@ -166,23 +193,27 @@ export class Inventario implements OnInit, OnDestroy {
     const request: CrearProductoRequest = {
       sku: formulario.sku.trim(),
       nombre: formulario.nombre.trim(),
-      descripcion: formulario.descripcion.trim(),
+      descripcion: formulario.descripcion.trim() || null,
       precio: Number(formulario.precio),
       stock: Number(formulario.stock),
-      urlImagen: formulario.urlImagen.trim() || null,
-      presentacion: formulario.presentacion.trim() || null,
-      precioAnterior: formulario.precioAnterior ? Number(formulario.precioAnterior) : null,
-      categoriaId: formulario.categoriaId ? Number(formulario.categoriaId) : null,
+      categoriaId: Number(formulario.categoriaId),
+      activo: true,
     };
 
     this.guardando.set(true);
     this.error.set(null);
-    this.productosService.crear(request).subscribe({
+    const request$ = this.editandoProductoId() === null
+      ? this.productosService.crear(request).pipe(map(() => undefined))
+      : this.productosService.actualizar(this.editandoProductoId()!, request);
+    request$.subscribe({
       next: () => {
         this.guardando.set(false);
         this.confirmarProductoAbierto.set(false);
         this.modalProductoAbierto.set(false);
-        this.mensaje.set('Producto agregado al inventario.');
+        this.mensaje.set(this.editandoProductoId() === null
+          ? 'Producto agregado al inventario.'
+          : 'Producto actualizado.');
+        this.editandoProductoId.set(null);
         this.pagina.set(1);
         this.cargarProductos();
       },
@@ -204,8 +235,8 @@ export class Inventario implements OnInit, OnDestroy {
       this.error.set('Selecciona un archivo con formato .csv.');
       return;
     }
-    if (archivo.size > 5 * 1024 * 1024) {
-      this.error.set('El archivo no puede superar los 5 MB.');
+    if (archivo.size > 10 * 1024 * 1024) {
+      this.error.set('El archivo no puede superar los 10 MB.');
       return;
     }
 
@@ -235,9 +266,9 @@ export class Inventario implements OnInit, OnDestroy {
         this.archivoPendiente.set(null);
         this.resultadoImportacion.set(resultado);
         this.mensaje.set(
-          `Importación terminada: ${resultado.productosImportados} productos agregados y ${resultado.filasRechazadas} filas con errores.`
+          `Importación terminada: ${resultado.creados} productos creados, ${resultado.actualizados} actualizados y ${resultado.errores.length} filas con errores.`
         );
-        if (resultado.productosImportados > 0) {
+        if (resultado.procesados > 0) {
           this.pagina.set(1);
           this.cargarProductos();
         }
@@ -253,8 +284,8 @@ export class Inventario implements OnInit, OnDestroy {
 
   descargarPlantilla(): void {
     const csv =
-      '\uFEFFSku,Nombre,Descripcion,Precio,Stock,UrlImagen,Presentacion,PrecioAnterior,CategoriaId\r\n' +
-      'FRU-001,Manzana Royal Gala,Manzana fresca,2490,24,,1 kg,,\r\n';
+      '\uFEFFsku,nombre,descripcion,precio,stock,categoria\r\n' +
+      'FRU-001,Manzana Royal Gala,Manzana fresca,2490,24,Frutas y Verduras\r\n';
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const enlace = document.createElement('a');

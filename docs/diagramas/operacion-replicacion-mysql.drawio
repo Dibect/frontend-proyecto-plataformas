@@ -1,0 +1,15 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:35:00.000Z" version="1.0">
+  <diagram id="replicacion" name="Operación Replicación">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900">
+      <root><mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;API Dumbo&lt;/b&gt;&lt;br&gt;writeDb" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="80" y="320" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="3" value="&lt;b&gt;MySQL principal&lt;/b&gt;&lt;br&gt;GTID / log-bin ROW" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="500" y="320" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="4" value="&lt;b&gt;MySQL réplica&lt;/b&gt;&lt;br&gt;read_only=ON; super_read_only=ON" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="920" y="320" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="5" value="&lt;b&gt;Demo replicación&lt;/b&gt;&lt;br&gt;scripts/demo-replication.sh&lt;br&gt;registro principal -> réplica" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="920" y="540" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="6" value="Escrituras" style="endArrow=block;html=1;" edge="1" parent="1" source="2" target="3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="7" value="GTID replica" style="endArrow=block;html=1;dashed=1;" edge="1" parent="1" source="3" target="4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="8" value="Verifica user por email" style="endArrow=block;html=1;dashed=1;" edge="1" parent="1" source="5" target="4"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

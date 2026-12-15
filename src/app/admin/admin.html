@@ -14,7 +14,9 @@
         <div class="admin-info">
           <span class="role-badge">{{ auth.role() }}</span>
           <h1>Panel de Administración</h1>
-          <p class="admin-user">Bienvenido: {{ auth.user()?.nombreCompleto }}</p>
+          <p class="admin-user">
+            Bienvenido: {{ auth.user()?.nombre }} {{ auth.user()?.apellido }}
+          </p>
         </div>
         <button type="button" class="btn-logout" (click)="cerrarSesion()">
           Cerrar sesión
@@ -23,14 +25,14 @@
     </section>
 
     <section class="actions-card">
-      <h2>Gestión de equipo</h2>
+      <h2>Administración de la tienda</h2>
       <p class="actions-sub">
-        Administra los accesos y registros de los trabajadores de Dumbo Supermercados.
+        Gestiona el inventario, las categorías, los pedidos, los usuarios y los reportes.
       </p>
       <div class="toolbar">
-        <a routerLink="/admin/trabajadores" class="btn-link">Gestionar trabajadores</a>
-        <a routerLink="/admin/trabajadores/nuevo" class="btn-link btn-link-secondary">
-          + Nuevo trabajador
+        <a routerLink="/admin/inventario" class="btn-link">Gestionar productos</a>
+        <a routerLink="/admin/gestion" class="btn-link btn-link-secondary">
+          Categorías, pedidos, usuarios y reportes
         </a>
       </div>
     </section>

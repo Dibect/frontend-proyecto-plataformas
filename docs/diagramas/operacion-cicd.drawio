@@ -1,0 +1,15 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:35:00.000Z" version="1.0">
+  <diagram id="operacion-cicd" name="Operación CI/CD">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900">
+      <root><mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;Rama dev&lt;/b&gt;&lt;br&gt;push / merge de PR aprobado" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#08427B;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="80" y="320" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="3" value="&lt;b&gt;GitHub Actions&lt;/b&gt;&lt;br&gt;validate: npm ci, check, tests" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="420" y="320" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="4" value="&lt;b&gt;Publish&lt;/b&gt;&lt;br&gt;Docker build, tag SHA + latest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="760" y="320" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="5" value="&lt;b&gt;Docker Hub&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1100" y="320" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="6" value="&lt;b&gt;Deploy&lt;/b&gt;&lt;br&gt;Backend: self-hosted en VM1&lt;br&gt;docker compose pull/up dumbo_api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="760" y="560" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="7" value="&lt;b&gt;Deploy frontend&lt;/b&gt;&lt;br&gt;SSH + docker compose up" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="420" y="560" width="220" height="120" as="geometry"/></mxCell>
+        <mxCell id="8" value="Push activa publicación" style="endArrow=block;html=1;" edge="1" parent="1" source="2" target="3"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

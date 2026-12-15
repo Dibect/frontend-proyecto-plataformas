@@ -1,0 +1,81 @@
+<main class="management">
+  <header class="management-header">
+    <div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Gestión de Dumbo</h1></div>
+    <a routerLink="/admin/inventario">Gestionar productos →</a>
+  </header>
+  @if (error()) { <p class="management-alert error" role="alert">{{ error() }}</p> }
+  @if (message()) { <p class="management-alert" role="status">{{ message() }}</p> }
+
+  <nav class="management-tabs" aria-label="Secciones de gestión">
+    <button [class.selected]="section() === 'categories'" (click)="select('categories')">Categorías</button>
+    <button [class.selected]="section() === 'orders'" (click)="select('orders')">Pedidos</button>
+    <button [class.selected]="section() === 'users'" (click)="select('users')">Usuarios</button>
+    <button [class.selected]="section() === 'reports'" (click)="select('reports')">Reportes</button>
+  </nav>
+
+  @if (section() === 'categories') {
+    <section class="management-grid">
+      <form class="management-card" (ngSubmit)="saveCategory()">
+        <h2>{{ categoryId() === null ? 'Nueva categoría' : 'Editar categoría' }}</h2>
+        <label>Nombre<input name="categoryName" [ngModel]="categoryForm().nombre" (ngModelChange)="updateCategoryName($event)" maxlength="100" required></label>
+        <label>Descripción<textarea name="categoryDescription" [ngModel]="categoryForm().descripcion" (ngModelChange)="updateCategoryDescription($event)" maxlength="500" rows="3"></textarea></label>
+        <label class="checkbox"><input type="checkbox" name="categoryActive" [ngModel]="categoryForm().activa" (ngModelChange)="updateCategoryActive($event)"> Activa</label>
+        <button type="submit" [disabled]="loading()">Guardar categoría</button>
+        @if (categoryId() !== null) { <button type="button" class="secondary" (click)="resetCategory()">Cancelar edición</button> }
+      </form>
+      <section class="management-card">
+        <h2>Categorías</h2>
+        @for (category of categories(); track category.id) {
+          <div class="row"><div><strong>{{ category.nombre }}</strong><small>{{ category.descripcion || 'Sin descripción' }} · {{ category.activa ? 'Activa' : 'Inactiva' }}</small></div>
+            <div class="row-actions"><button type="button" class="secondary" (click)="editCategory(category)">Editar</button><button type="button" class="danger" (click)="deleteCategory(category)">Eliminar</button></div>
+          </div>
+        } @empty { <p class="muted">No hay categorías.</p> }
+      </section>
+    </section>
+  }
+
+  @if (section() === 'orders') {
+    <section class="management-card">
+      <div class="heading-row"><h2>Pedidos</h2><select aria-label="Filtrar por estado" [ngModel]="orderFilter()" (ngModelChange)="orderFilter.set($event); load()"><option value="">Todos los estados</option>@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></div>
+      @for (order of orders(); track order.id) {
+        <article class="row order-row">
+          <div><strong>Pedido #{{ order.id }} · {{ order.nombreUsuario || 'Cliente' }}</strong><small>{{ order.fechaPedido | date:'medium' }} · {{ order.total | currency:'CLP':'$':'1.0-0':'es-CL' }}</small></div>
+          <select [ngModel]="order.estado" (ngModelChange)="updateOrder(order, $event)" [name]="'order' + order.id" [attr.aria-label]="'Estado del pedido ' + order.id">@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select>
+        </article>
+      } @empty { <p class="muted">No hay pedidos.</p> }
+    </section>
+  }
+
+  @if (section() === 'users') {
+    <section class="management-card"><h2>Usuarios</h2>
+      <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol y estado</th><th>Cuenta</th><th></th></tr></thead><tbody>
+        @for (user of users(); track user.id) {
+          <tr><td>{{ user.nombre }} {{ user.apellido }}<small>{{ user.fechaCreacion | date:'mediumDate' }}</small></td><td>{{ user.email }}</td>
+            <td><select [value]="user.rol + ':' + user.activo" (change)="updateUser(user, $event)" [attr.aria-label]="'Rol y estado de ' + user.email"><option value="Cliente:true">Cliente · activa</option><option value="Admin:true">Admin · activa</option><option value="Cliente:false">Cliente · inactiva</option><option value="Admin:false">Admin · inactiva</option></select></td>
+            <td>{{ user.activo ? 'Activa' : 'Inactiva' }}</td><td><button class="danger" (click)="deleteUser(user)">Eliminar</button></td></tr>
+        }
+      </tbody></table></div>
+    </section>
+  }
+
+  @if (section() === 'reports') {
+    <section class="management-card report-filters">
+      <label>Desde<input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" name="from"></label>
+      <label>Hasta<input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" name="to"></label>
+      <button (click)="load()" [disabled]="loading()">Actualizar reportes</button>
+    </section>
+    @if (sales(); as report) {
+      <section class="metrics">
+        <article><span>Ingresos</span><strong>{{ report.totalIngresos | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong></article>
+        <article><span>Pedidos</span><strong>{{ report.totalPedidos }}</strong></article>
+        <article><span>Ticket promedio</span><strong>{{ report.ticketPromedio | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong></article>
+      </section>
+      <section class="report-grid">
+        <article class="management-card"><h2>Ventas por día</h2>@for (day of report.ventasPorDia; track day.fecha) { <div class="row"><span>{{ day.fecha | date:'mediumDate' }}</span><strong>{{ day.ingresos | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong></div> } @empty { <p class="muted">Sin ventas para el período.</p> }</article>
+        <article class="management-card"><h2>Productos más vendidos</h2>@for (product of bestSellers(); track product.productoId) { <div class="row"><span>{{ product.nombre }}<small>{{ product.sku }} · {{ product.unidadesVendidas }} unidades</small></span><strong>{{ product.ingresos | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong></div> } @empty { <p class="muted">Sin ventas para el período.</p> }</article>
+        <article class="management-card"><h2>Ventas por categoría</h2>@for (category of categorySales(); track category.categoriaId) { <div class="row"><span>{{ category.categoria }}<small>{{ category.unidadesVendidas }} unidades</small></span><strong>{{ category.ingresos | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong></div> } @empty { <p class="muted">Sin ventas para el período.</p> }</article>
+        <article class="management-card"><h2>Stock crítico (≤ 5)</h2>@for (product of criticalStock(); track product.productoId) { <div class="row"><span>{{ product.nombre }}<small>{{ product.sku }} · {{ product.categoria }}</small></span><strong>{{ product.stock }}</strong></div> } @empty { <p class="muted">No hay productos con stock crítico.</p> }</article>
+      </section>
+    }
+  }
+</main>

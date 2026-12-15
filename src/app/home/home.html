@@ -14,23 +14,6 @@
       <span class="brand-name">dumbo</span>
     </a>
 
-    <form class="search-form" (submit)="onBuscar($event)" role="search">
-      <div class="search-input-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
-        </svg>
-        <input
-          type="search"
-          placeholder="¿Qué necesitas hoy?"
-          [value]="busqueda()"
-          (input)="onInputBusqueda($event)"
-          aria-label="Buscar productos"
-        />
-      </div>
-      <button type="submit" class="btn-buscar">Buscar</button>
-    </form>
-
     <nav class="nav-actions" aria-label="Acciones de usuario">
       <a [routerLink]="rutaCuenta()" class="nav-link">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -40,7 +23,7 @@
         <span>{{ etiquetaCuenta() }}</span>
       </a>
 
-      <a routerLink="/cliente" class="nav-link nav-cart">
+      <a [routerLink]="auth.isAuthenticated() ? '/cliente' : '/login'" class="nav-link nav-cart">
         <span class="cart-icon-wrap">
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.8a1 1 0 0 0 1-.8L21 7H6" stroke-linecap="round" stroke-linejoin="round" />
@@ -80,3 +63,83 @@
     />
   </section>
 </main>
+
+<section class="category-section" aria-labelledby="category-title">
+  <div class="retail-container">
+    <header class="section-heading">
+      <div>
+        <p class="section-eyebrow">ENCUENTRA TUS FAVORITOS</p>
+        <h2 id="category-title">Explora por categoría</h2>
+        <p>Todo lo que buscas, organizado para hacer tu compra más fácil.</p>
+      </div>
+    </header>
+    <div class="category-grid">
+      <button type="button" class="category-card category-card--all" (click)="cargarCatalogo()">
+        <span class="category-icon" aria-hidden="true">✳</span>
+        <span class="category-copy"><strong>Todo el súper</strong><small>Ver todos los productos</small></span>
+        <span class="category-arrow" aria-hidden="true">→</span>
+      </button>
+      @for (categoria of categorias(); track categoria.id) {
+        <button type="button" class="category-card" (click)="cargarCatalogo(categoria.id)">
+          <span class="category-icon" aria-hidden="true">✳</span>
+          <span class="category-copy"><strong>{{ categoria.nombre }}</strong><small>Explorar selección</small></span>
+          <span class="category-arrow" aria-hidden="true">→</span>
+        </button>
+      }
+    </div>
+  </div>
+</section>
+
+<section id="catalogo" class="catalog">
+  <div class="retail-container">
+    <header class="catalog-heading">
+      <div>
+        <p class="section-eyebrow">SELECCIÓN DUMBO</p>
+        <h2>Productos para tu hogar</h2>
+      </div>
+    </header>
+    <form class="catalog-toolbar" (submit)="onBuscar($event)" role="search">
+      <label class="catalog-search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          placeholder="Busca productos por nombre…"
+          [value]="busqueda()"
+          (input)="onInputBusqueda($event)"
+          aria-label="Buscar productos del catálogo"
+        />
+      </label>
+      <span class="catalog-count">{{ productos().length }} productos</span>
+      <button type="submit" class="catalog-search-button">Buscar</button>
+    </form>
+    @if (error()) { <p class="catalog-message error" role="alert">{{ error() }}</p> }
+    @if (cargando()) { <p class="catalog-message">Cargando productos…</p> }
+    @else if (productos().length === 0) { <p class="catalog-message">No encontramos productos para esta búsqueda.</p> }
+    @else {
+      <div class="product-grid">
+        @for (producto of productos(); track producto.id) {
+          <article class="product-card">
+            <div class="product-art" aria-hidden="true">✳</div>
+            <div class="product-details">
+              <span class="product-category">{{ producto.categoria }}</span>
+              <h3>{{ producto.nombre }}</h3>
+              <p>{{ producto.descripcion || 'Un favorito para tu hogar.' }}</p>
+              <div class="product-purchase">
+                <strong>{{ producto.precio | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong>
+                <button type="button" class="btn-add" [disabled]="producto.stock < 1" (click)="agregarAlCarrito(producto)">
+                  {{ producto.stock > 0 ? 'Agregar' : 'Agotado' }}
+                </button>
+              </div>
+              <small class="product-stock" [class.product-stock--empty]="producto.stock < 1">
+                {{ producto.stock }} disponibles
+              </small>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

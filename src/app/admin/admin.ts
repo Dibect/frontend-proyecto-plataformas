@@ -14,8 +14,10 @@ export class Admin {
   private readonly router = inject(Router);
 
   readonly iniciales = computed(() => {
-    const nombre = this.auth.user()?.nombreCompleto?.trim() ?? '';
-    const partes = nombre.split(/\s+/).filter(Boolean);
+    const user = this.auth.user();
+    const partes = [user?.nombre, user?.apellido].filter(
+      (parte): parte is string => Boolean(parte?.trim())
+    );
     if (partes.length === 0) return 'A';
     if (partes.length === 1) return partes[0][0].toUpperCase();
     return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
