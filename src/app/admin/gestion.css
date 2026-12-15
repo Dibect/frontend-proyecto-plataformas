@@ -1,7 +1,7 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #f5f7f3;
+  background: #f8fafc;
 }
 
 .management {
@@ -20,24 +20,27 @@
 }
 
 .management-header h1 {
-  color: #183c2b;
+  color: #0b4f32;
   margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.045em;
 }
 
 .management-header a {
-  color: #397348;
+  color: #0b8054;
+  font-weight: 650;
   text-decoration: none;
 }
 
 .eyebrow {
-  color: #55845b;
+  color: #0f9f68;
   font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.1em;
 }
 
 .management-tabs {
-  border-bottom: 1px solid #dfe5dc;
+  border-bottom: 1px solid #e1ebe4;
   display: flex;
   gap: 0.5rem;
   margin: 1.6rem 0;
@@ -46,25 +49,32 @@
 
 .management-tabs button,
 .management-card button {
-  background: #397348;
+  background: linear-gradient(135deg, #0b4f32, #10b981);
   border: 0;
-  border-radius: 7px;
+  border-radius: 10px;
   color: white;
   cursor: pointer;
   font: inherit;
   padding: 0.65rem 0.9rem;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.management-card button:hover:not(:disabled) {
+  box-shadow: 0 6px 14px rgba(11, 79, 50, 0.16);
+  transform: translateY(-1px);
 }
 
 .management-tabs button {
   background: transparent;
   border-radius: 8px 8px 0 0;
-  color: #637168;
+  color: #64746b;
   white-space: nowrap;
 }
 
 .management-tabs button.selected {
-  background: #e7f0e2;
-  color: #32633b;
+  background: #e7f8ee;
+  color: #0b4f32;
+  font-weight: 700;
 }
 
 .management-grid,
@@ -78,13 +88,14 @@
 .management-card,
 .metrics article {
   background: white;
-  border: 1px solid #e5eae2;
-  border-radius: 12px;
+  border: 1px solid #e4ece7;
+  border-radius: 16px;
   padding: 1.2rem;
+  box-shadow: var(--shadow-card);
 }
 
 .management-card h2 {
-  color: #314238;
+  color: #0b4f32;
   font-size: 1.15rem;
   margin: 0 0 1rem;
 }
@@ -96,7 +107,7 @@ form.management-card {
 }
 
 label {
-  color: #55645a;
+  color: #53675c;
   display: grid;
   font-size: 0.88rem;
   gap: 0.4rem;
@@ -106,9 +117,9 @@ input,
 textarea,
 select {
   background: white;
-  border: 1px solid #dce4da;
-  border-radius: 7px;
-  color: #29382e;
+  border: 1px solid #dce9e1;
+  border-radius: 10px;
+  color: #123b2b;
   font: inherit;
   min-width: 0;
   padding: 0.65rem;
@@ -120,23 +131,31 @@ select {
 }
 
 .checkbox input {
-  accent-color: #397348;
+  accent-color: #0b8054;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #10b981;
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.13);
 }
 
 .management-card button.secondary,
 .management-card button.danger {
-  background: #eef3eb;
-  color: #42684a;
+  background: #e8f8ef;
+  color: #08784e;
 }
 
 .management-card button.danger {
-  background: #fff1ed;
-  color: #9c4c3b;
+  background: #fff0ed;
+  color: #b54708;
 }
 
 .row {
   border-bottom: 1px solid #edf0ea;
-  color: #536157;
+  color: #53675c;
   padding: 0.8rem 0;
 }
 
@@ -209,7 +228,7 @@ th {
 }
 
 .metrics strong {
-  color: #347147;
+  color: #f97316;
   font-size: 1.5rem;
 }
 
@@ -218,15 +237,16 @@ th {
 }
 
 .management-alert {
-  background: #e8f4e5;
-  border-radius: 8px;
-  color: #386e41;
+  background: #e8f8ef;
+  border: 1px solid #c6ecd3;
+  border-radius: 10px;
+  color: #08784e;
   padding: 0.8rem;
 }
 
 .management-alert.error {
-  background: #fff1ed;
-  color: #a13e2d;
+  background: #fff4e5;
+  color: #b54708;
 }
 
 @media (max-width: 720px) {

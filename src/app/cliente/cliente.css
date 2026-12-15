@@ -1,10 +1,10 @@
 :host {
-  --verde-oscuro: #133928;
-  --verde-oscuro-hover: #0d2a1d;
-  --verde-lima: #d6f166;
-  --fondo-suave: #edf2ea;
-  --texto-secundario: #526158;
-  --borde-suave: #e2e8e3;
+  --verde-oscuro: #0b4f32;
+  --verde-oscuro-hover: #073d27;
+  --verde-lima: #84cc16;
+  --fondo-suave: #f0f8f2;
+  --texto-secundario: #64746b;
+  --borde-suave: #e4ece7;
   display: block;
 }
 
@@ -358,4 +358,116 @@
     grid-column: 2;
     grid-row: 2;
   }
+}
+
+.profile-page {
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(132, 204, 22, 0.1), transparent 25%),
+    #f0f8f2;
+}
+
+.profile-card,
+.orders-card {
+  border-color: #e4ece7;
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.profile-card {
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.profile-card:hover,
+.orders-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.avatar {
+  color: #fff;
+  background: linear-gradient(145deg, #0b4f32, #10b981);
+  box-shadow: 0 8px 18px rgba(11, 79, 50, 0.18);
+}
+
+.role-badge {
+  color: #08784e;
+  background: #e7f8ee;
+}
+
+.orders-header h2,
+.profile-info h1 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.orders-empty {
+  border-color: #d5e7db;
+  border-radius: 16px;
+  background: #f8fcf8;
+}
+
+.btn-shop {
+  border-radius: 11px;
+  background: linear-gradient(135deg, #0b4f32, #10b981);
+  box-shadow: 0 6px 14px rgba(11, 79, 50, 0.16);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.btn-shop:hover {
+  background: linear-gradient(135deg, #073d27, #0b8b61);
+  box-shadow: 0 9px 20px rgba(11, 79, 50, 0.22);
+  transform: translateY(-2px);
+}
+
+.cart-item {
+  border-color: #e8eee9;
+}
+
+.cart-quantity button {
+  border: 1px solid #dce9df;
+  border-radius: 9px;
+  color: #0b4f32;
+  background: #f1f8f2;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.cart-quantity button:hover:not(:disabled) {
+  background: #e5f5e9;
+  transform: translateY(-1px);
+}
+
+.cart-total,
+.order-total {
+  color: #f97316;
+  font-weight: 800;
+}
+
+.checkout-form input,
+.checkout-form textarea,
+.checkout-form select {
+  border-color: #dce9e1;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.checkout-form input:focus,
+.checkout-form textarea:focus,
+.checkout-form select:focus {
+  border-color: #10b981;
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.13);
+}
+
+.order-heading span {
+  color: #08784e;
+  background: #e8f8ef;
+}
+
+.account-alert {
+  color: #08784e;
+  background: #e8f8ef;
+}
+
+.account-alert--error {
+  color: #b54708;
+  background: #fff4e5;
 }
