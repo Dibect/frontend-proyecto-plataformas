@@ -398,6 +398,86 @@ app-home .cart-badge {
   font-weight: 700;
 }
 
+app-home .product-category {
+  display: inline-flex;
+  min-height: 25px;
+  align-items: center;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  padding: 0.2rem 0.62rem;
+  color: #166534;
+  background: #dcfce7;
+  font-size: 0.7rem;
+  font-weight: 750;
+}
+
+app-home .product-details h3 {
+  min-height: 2.5em;
+  margin: 0.65rem 0 0.35rem;
+  color: #111827;
+  font-size: 1.04rem;
+  font-weight: 750;
+}
+
+app-home .product-details p {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 3em;
+  margin: 0.35rem 0;
+  color: #4b5563;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+app-home .product-purchase strong {
+  color: #0b4f32;
+  font-size: 1.35rem;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+
+app-home .product-card .btn-add {
+  display: inline-flex;
+  width: auto;
+  min-width: 98px;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, #0b4f32, #10b981);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(11, 79, 50, 0.16);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+app-home .product-card .btn-add:hover:not(:disabled) {
+  color: #fff;
+  background: linear-gradient(135deg, #073d27, #0b8b61);
+  box-shadow: 0 8px 18px rgba(11, 79, 50, 0.22);
+  transform: translateY(-2px);
+}
+
+app-home .product-card .btn-add:disabled {
+  color: #fff;
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+@media (max-width: 600px) {
+  app-home .product-card .btn-add {
+    width: 100%;
+  }
+}
+
 @media (max-width: 900px) {
   app-home .navbar-inner {
     gap: 1rem;
