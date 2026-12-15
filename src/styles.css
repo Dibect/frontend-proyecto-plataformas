@@ -289,17 +289,6 @@ app-home .cart-badge {
   box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);
 }
 
-app-home .product-art::after {
-  position: absolute;
-  right: -24px;
-  bottom: -66px;
-  width: 150px;
-  height: 150px;
-  border: 1px solid rgba(11, 79, 50, 0.09);
-  border-radius: 50%;
-  content: '';
-}
-
 @media (prefers-reduced-motion: reduce) {
   app-home *,
   app-home *::before,
@@ -476,6 +465,12 @@ app-home .product-card .btn-add:disabled {
   app-home .product-card .btn-add {
     width: 100%;
   }
+}
+
+app-home .product-art::before,
+app-home .product-art::after {
+  display: none !important;
+  content: none !important;
 }
 
 @media (max-width: 900px) {
