@@ -435,18 +435,18 @@
 .cart-item > div:first-child strong {
   display: block;
   overflow: hidden;
-  color: #111827 !important;
+  color: #111827;
   font-size: 0.98rem;
   font-weight: 750;
   text-overflow: ellipsis;
 }
 
 .cart-item small {
-  color: #4b5563 !important;
+  color: #4b5563;
 }
 
 .cart-item > strong {
-  color: #0b4f32 !important;
+  color: #0b4f32;
   font-size: 1.12rem;
   font-weight: 800;
   white-space: nowrap;
@@ -481,50 +481,8 @@
 
 .cart-total,
 .order-total {
-  color: #0b4f32 !important;
+  color: #f97316;
   font-weight: 800;
-}
-
-.cart-total {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid #e4ece7;
-  padding: 1rem 0.25rem 0;
-  font-size: 1.08rem;
-}
-
-.cart-total span,
-.cart-total strong,
-.order-total strong {
-  color: #0b4f32 !important;
-}
-
-.cart-total strong,
-.order-total strong:last-child {
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.order-item {
-  color: #111827;
-}
-
-.order-item .order-heading strong,
-.order-item .order-line span,
-.order-item .order-line strong {
-  color: #111827 !important;
-}
-
-.order-item .order-line span:last-child,
-.order-item .order-total strong:last-child {
-  color: #0b4f32 !important;
-  font-weight: 750;
-}
-
-.order-item > small {
-  color: #4b5563 !important;
-  line-height: 1.5;
 }
 
 .checkout-form input,
