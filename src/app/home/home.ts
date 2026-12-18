@@ -22,6 +22,7 @@ export class Home implements OnInit {
 
   readonly busqueda = signal('');
   readonly cantidadCarrito = signal(0);
+  readonly puedeComprar = computed(() => !this.auth.isAuthenticated() || this.auth.role() === 'Cliente');
   readonly productos = signal<Product[]>([]);
   readonly categorias = signal<Category[]>([]);
   readonly cargando = signal(false);
@@ -40,7 +41,7 @@ export class Home implements OnInit {
 
   ngOnInit(): void {
     void this.cargarCatalogo();
-    if (this.auth.isAuthenticated()) {
+    if (this.auth.isAuthenticated() && this.auth.role() === 'Cliente') {
       this.api.getCart().subscribe({
         next: cart => this.cantidadCarrito.set(cart.totalUnidades),
         error: error => this.error.set(this.errorMessage(error)),
@@ -83,6 +84,7 @@ export class Home implements OnInit {
       void this.router.navigate(['/login'], { queryParams: { returnUrl: '/' } });
       return;
     }
+    if (this.auth.role() !== 'Cliente') return;
     this.api.addToCart(product.id, 1).subscribe({
       next: cart => {
         this.cantidadCarrito.set(cart.totalUnidades);
