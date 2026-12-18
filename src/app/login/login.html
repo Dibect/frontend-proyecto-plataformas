@@ -1,0 +1,74 @@
+<div class="auth-page">
+  <header class="auth-header">
+    <a routerLink="/" class="brand" aria-label="Volver al inicio">
+      <span class="brand-badge">d</span>
+      <span class="brand-name">dumbo</span>
+    </a>
+    <a routerLink="/" class="back-link">&larr; Volver a la tienda</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card">
+      <div class="auth-heading">
+        <p class="auth-eyebrow">MI CUENTA</p>
+        <h1>Iniciar sesión</h1>
+        <p class="auth-subtitle">
+          Ingresa tus datos para acceder a tu cuenta de Dumbo Supermercados.
+        </p>
+      </div>
+
+      @if (successMessage()) {
+        <div class="alert-success" role="status">
+          {{ successMessage() }}
+        </div>
+      }
+
+      <form class="auth-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="field">
+          <label for="correo">Correo electrónico</label>
+          <input
+            id="correo"
+            type="email"
+            formControlName="correo"
+            placeholder="ejemplo@dumbo.cl"
+            autocomplete="email"
+          />
+          @if (form.controls.correo.touched && form.controls.correo.invalid) {
+            <span class="field-error">Ingresa un correo electrónico válido.</span>
+          }
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="contrasena">Contraseña</label>
+          </div>
+          <input
+            id="contrasena"
+            type="password"
+            formControlName="contrasena"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+          @if (form.controls.contrasena.touched && form.controls.contrasena.invalid) {
+            <span class="field-error">Ingresa tu contraseña.</span>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert-error" role="alert">
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <button type="submit" class="btn-submit" [disabled]="loading()">
+          {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        <span>¿Aún no tienes cuenta?</span>
+        <a routerLink="/register" class="register-link">Crear cuenta</a>
+      </footer>
+    </section>
+  </main>
+</div>

@@ -1,0 +1,40 @@
+<div class="admin-page">
+  <header class="admin-header">
+    <a routerLink="/" class="brand" aria-label="Volver al inicio">
+      <span class="brand-badge">d</span>
+      <span class="brand-name">dumbo</span>
+    </a>
+    <a routerLink="/" class="back-link">&larr; Volver a la tienda</a>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-card">
+      <div class="admin-top">
+        <div class="avatar" aria-hidden="true">{{ iniciales() }}</div>
+        <div class="admin-info">
+          <span class="role-badge">{{ auth.role() }}</span>
+          <h1>Panel de Administración</h1>
+          <p class="admin-user">
+            Bienvenido: {{ auth.user()?.nombre }} {{ auth.user()?.apellido }}
+          </p>
+        </div>
+        <button type="button" class="btn-logout" (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    </section>
+
+    <section class="actions-card">
+      <h2>Administración de la tienda</h2>
+      <p class="actions-sub">
+        Gestiona el inventario, las categorías, los pedidos, los usuarios y los reportes.
+      </p>
+      <div class="toolbar">
+        <a routerLink="/admin/inventario" class="btn-link">Gestionar productos</a>
+        <a routerLink="/admin/gestion" class="btn-link btn-link-secondary">
+          Categorías, pedidos, usuarios y reportes
+        </a>
+      </div>
+    </section>
+  </main>
+</div>

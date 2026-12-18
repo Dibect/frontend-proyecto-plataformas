@@ -1,0 +1,132 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(132, 204, 22, 0.13), transparent 30%),
+    radial-gradient(ellipse at 90% 90%, rgba(16, 185, 129, 0.1), transparent 32%),
+    #f0f8f2;
+  padding: 40px 16px;
+}
+
+.register-container {
+  max-width: 480px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  padding: 28px 24px;
+  border: 1px solid #e4ece7;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(11, 79, 50, 0.1), 0 5px 16px rgba(15, 23, 42, 0.04);
+}
+
+.register-container h1 {
+  margin: 0;
+  color: #0b4f32;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+  color: #0b4f32;
+}
+
+input {
+  width: 100%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid #d5dcd7;
+  border-radius: 8px;
+  min-height: 46px;
+  border-color: #e5eee8;
+  border-radius: 11px;
+  background-color: #f8fafc;
+  color: #0b4f32;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.13);
+}
+
+input[aria-invalid="true"] {
+  border-color: #e74c3c;
+}
+
+.error-message {
+  display: block;
+  color: #c2410c;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.help-text {
+  font-size: 0.9rem;
+  color: #526158;
+  margin-bottom: 1.5rem;
+}
+
+.alert {
+  color: white;
+  padding: 10px;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+}
+
+.alert-error {
+  background: #f97316;
+}
+
+.alert-success {
+  background: linear-gradient(135deg, #0b4f32, #10b981);
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #133928;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 7px 16px rgba(11, 79, 50, 0.17);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #073d27, #0b8b61);
+  box-shadow: 0 10px 22px rgba(11, 79, 50, 0.23);
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  background: #95a5a6;
+  cursor: not-allowed;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.login-link a {
+  color: #0b4f32;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-link a:hover {
+  color: #0d2a1d;
+  text-decoration: underline;
+}

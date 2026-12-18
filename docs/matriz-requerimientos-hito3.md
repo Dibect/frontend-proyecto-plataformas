@@ -1,0 +1,15 @@
+# Matriz de requerimientos Hito 3
+
+| ID            | Requerimiento                                     | Prioridad | Fuente frontend                                             | Endpoint backend                                                | Evidencia                                              |
+| ------------- | ------------------------------------------------- | --------- | ----------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------ |
+| REQ-AUTH-01   | Registro e inicio de sesión con JWT               | Alta      | `login/login.ts`, `register/register.ts`, `auth.service.ts` | `POST /api/auth/register`, `POST /api/auth/login`               | Pruebas unitarias auth/register y respuesta HTTP real  |
+| REQ-CAT-01    | Consultar catálogo y categorías                   | Alta      | `home/home.ts`, `api.service.ts`                            | `GET /api/productos`, `GET /api/categorias`                     | Pruebas HTTP de `ApiService` y UI desplegada           |
+| REQ-CART-01   | Gestionar carrito                                 | Alta      | `cliente/cliente.ts`, `api.service.ts`                      | `GET/POST/PUT/DELETE /api/carrito*`                             | Verificación en Network y actualización en BD          |
+| REQ-ORDER-01  | Realizar checkout y consultar pedidos             | Alta      | `cliente/cliente.ts`, `api.service.ts`                      | `POST /api/pedidos/checkout`, `GET /api/pedidos/mis-pedidos`    | Pedido nuevo, stock actualizado y detalles persistidos |
+| REQ-ADMIN-01  | Administrar productos y categorías                | Alta      | `inventario/inventario.ts`, `gestion.ts`                    | CRUD `/api/productos` y `/api/categorias`                       | Alta/edición/baja visibles en BD                       |
+| REQ-ADMIN-02  | Administrar usuarios y estados de pedidos         | Alta      | `gestion.ts`                                                | `PUT/DELETE /api/usuarios/:id`, `PATCH /api/pedidos/:id/estado` | Cambio visible y persistido                            |
+| REQ-REPORT-01 | Consultar reportes                                | Media     | `gestion.ts`                                                | `/api/reportes/*` con rol Admin                                 | Ventas, productos, categorías y stock crítico          |
+| REQ-CICD-01   | Build, publicación y despliegue desde PR aprobado | Alta      | `.github/workflows/ci-cd.yml`, Docker/Nginx                 | Imagen Docker frontend                                          | Action verde, tag SHA/latest y contenedor recreado     |
+| REQ-MON-01    | Monitorear servicio y contenedores                | Alta      | Healthcheck frontend, Compose                               | `/health`, `/metrics`, exporters                                | Targets UP y dashboards en Grafana                     |
+
+Los roles asociados son `Cliente` y `Admin`; no existe el rol `Trabajador` en el backend efectivo.

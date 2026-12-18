@@ -1,0 +1,15 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:35:00.000Z" version="1.0">
+  <diagram id="c3-frontend" name="C3 - Frontend">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000">
+      <root><mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;Router / Guards&lt;/b&gt;&lt;br&gt;app.routes.ts; authGuard y roleGuard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="40" width="300" height="130" as="geometry"/></mxCell>
+        <mxCell id="3" value="&lt;b&gt;Páginas Cliente&lt;/b&gt;&lt;br&gt;Home, Login, Register, Cliente" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="100" y="260" width="280" height="130" as="geometry"/></mxCell>
+        <mxCell id="4" value="&lt;b&gt;Páginas Administración&lt;/b&gt;&lt;br&gt;Admin, Inventario, Gestión" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="440" y="260" width="280" height="130" as="geometry"/></mxCell>
+        <mxCell id="5" value="&lt;b&gt;AuthService / Interceptor&lt;/b&gt;&lt;br&gt;JWT, expiraEn, roles y Bearer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="780" y="260" width="280" height="130" as="geometry"/></mxCell>
+        <mxCell id="6" value="&lt;b&gt;ApiService + DTOs&lt;/b&gt;&lt;br&gt;/api, HttpClient y modelos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="1120" y="260" width="280" height="130" as="geometry"/></mxCell>
+        <mxCell id="7" value="&lt;b&gt;Nginx&lt;/b&gt;&lt;br&gt;SPA fallback y proxy /api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="520" width="300" height="130" as="geometry"/></mxCell>
+        <mxCell id="8" value="&lt;b&gt;API Node.js&lt;/b&gt;&lt;br&gt;Backend externo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="730" width="300" height="130" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

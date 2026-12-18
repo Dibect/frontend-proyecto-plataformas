@@ -1,0 +1,16 @@
+<mxfile host="app.diagrams.net" modified="2026-12-13T19:35:00.000Z" version="1.0">
+  <diagram id="c3-backend" name="C3 - Backend">
+    <mxGraphModel dx="1400" dy="900" grid="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000">
+      <root><mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="&lt;b&gt;Express App&lt;/b&gt;&lt;br&gt;[Component: src/app.js]&lt;br&gt;Helmet, CORS, JSON, métricas y rutas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="40" width="300" height="130" as="geometry"/></mxCell>
+        <mxCell id="3" value="&lt;b&gt;Rutas / Validación&lt;/b&gt;&lt;br&gt;[Component: routes/index.js]&lt;br&gt;Zod, multer, auth y autorización" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="650" y="230" width="300" height="130" as="geometry"/></mxCell>
+        <mxCell id="4" value="&lt;b&gt;Auth Controller/Service&lt;/b&gt;&lt;br&gt;register, login, me, JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="100" y="450" width="260" height="120" as="geometry"/></mxCell>
+        <mxCell id="5" value="&lt;b&gt;Catalog/Cart Services&lt;/b&gt;&lt;br&gt;Productos, categorías y carrito" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="410" y="450" width="260" height="120" as="geometry"/></mxCell>
+        <mxCell id="6" value="&lt;b&gt;Order Service&lt;/b&gt;&lt;br&gt;Checkout SERIALIZABLE y FOR UPDATE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="720" y="450" width="260" height="120" as="geometry"/></mxCell>
+        <mxCell id="7" value="&lt;b&gt;Admin/Report Services&lt;/b&gt;&lt;br&gt;Usuarios y reportes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#85BBF0;" vertex="1" parent="1"><mxGeometry x="1030" y="450" width="260" height="120" as="geometry"/></mxCell>
+        <mxCell id="8" value="&lt;b&gt;MySQL principal&lt;/b&gt;&lt;br&gt;Escrituras mediante writeDb" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="650" y="690" width="300" height="130" as="geometry"/></mxCell>
+        <mxCell id="9" value="&lt;b&gt;MySQL réplica&lt;/b&gt;&lt;br&gt;readDb solo para consulta de usuario replicado" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#ffffff;" vertex="1" parent="1"><mxGeometry x="1050" y="690" width="300" height="130" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
