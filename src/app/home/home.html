@@ -23,19 +23,21 @@
         <span>{{ etiquetaCuenta() }}</span>
       </a>
 
-      <a [routerLink]="auth.isAuthenticated() ? '/cliente' : '/login'" class="nav-link nav-cart">
-        <span class="cart-icon-wrap">
-          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.8a1 1 0 0 0 1-.8L21 7H6" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="9.5" cy="19.5" r="1.2" />
-            <circle cx="17.5" cy="19.5" r="1.2" />
-          </svg>
-          @if (cantidadCarrito() > 0) {
-            <span class="cart-badge">{{ cantidadCarrito() }}</span>
-          }
-        </span>
-        <span>Carrito</span>
-      </a>
+      @if (puedeComprar()) {
+        <a [routerLink]="auth.isAuthenticated() ? '/cliente' : '/login'" class="nav-link nav-cart">
+          <span class="cart-icon-wrap">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.8a1 1 0 0 0 1-.8L21 7H6" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="9.5" cy="19.5" r="1.2" />
+              <circle cx="17.5" cy="19.5" r="1.2" />
+            </svg>
+            @if (cantidadCarrito() > 0) {
+              <span class="cart-badge">{{ cantidadCarrito() }}</span>
+            }
+          </span>
+          <span>Carrito</span>
+        </a>
+      }
     </nav>
   </div>
 </header>
@@ -49,10 +51,12 @@
       <p class="hero-subtitle">
         Productos frescos, precios honestos y todo lo que necesitas sin salir de casa.
       </p>
-      <button type="button" class="btn-cta" (click)="irAComprar()">
-        <span>Comprar ahora</span>
-        <span aria-hidden="true">&rarr;</span>
-      </button>
+      @if (puedeComprar()) {
+        <button type="button" class="btn-cta" (click)="irAComprar()">
+          <span>Comprar ahora</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      }
     </div>
   </section>
 
@@ -129,9 +133,11 @@
               <p>{{ producto.descripcion || 'Un favorito para tu hogar.' }}</p>
               <div class="product-purchase">
                 <strong>{{ producto.precio | currency:'CLP':'$':'1.0-0':'es-CL' }}</strong>
-                <button type="button" class="btn-add" [disabled]="producto.stock < 1" (click)="agregarAlCarrito(producto)">
-                  {{ producto.stock > 0 ? 'Agregar' : 'Agotado' }}
-                </button>
+                @if (puedeComprar()) {
+                  <button type="button" class="btn-add" [disabled]="producto.stock < 1" (click)="agregarAlCarrito(producto)">
+                    {{ producto.stock > 0 ? 'Agregar' : 'Agotado' }}
+                  </button>
+                }
               </div>
               <small class="product-stock" [class.product-stock--empty]="producto.stock < 1">
                 {{ producto.stock }} disponibles
