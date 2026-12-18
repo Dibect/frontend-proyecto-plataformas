@@ -63,7 +63,7 @@ services:
     environment:
       DATA_SOURCE_NAME: 'dumbo_exporter:${MYSQL_EXPORTER_PASSWORD}@(${MYSQL_REPLICA_HOST:-mysql_replica}:3306)/'
     ports:
-      - '127.0.0.1:9104:9104'
+      - '9104:9104'
     networks:
       - frontend_network
     depends_on:
